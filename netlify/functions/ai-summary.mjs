@@ -49,33 +49,36 @@ export default async (req) => {
 
   const client = new Anthropic();
   const enc = new TextEncoder();
-  const run = (model) =>
+  // Structured output is asked for first; if the gateway or model turns the request down, ask again in plain form.
+  const run = (model, strict) =>
     client.messages.stream({
       model,
       max_tokens: 16000,
-      output_config: { effort: "medium", format: { type: "json_schema", schema: SCHEMA } },
-      system: SYSTEM,
+      ...(strict ? { output_config: { effort: "medium", format: { type: "json_schema", schema: SCHEMA } } } : {}),
+      system: strict ? SYSTEM : SYSTEM + "\n\nตอบเป็น JSON object เดียวที่มีคีย์ general, comments, result, days เท่านั้น ไม่มีข้อความอื่นนอก JSON",
       messages: [{ role: "user", content: `ผลการตรวจสอบ (JSON):\n${body}` }],
     });
+  const first = process.env.AI_MODEL || "claude-opus-5-5";
+  const tries = [[first, true], ["claude-sonnet-5-5", true], [first, false], ["claude-sonnet-5-5", false]];
 
   // Stream the JSON text as it is written so the request never sits silent up to the function time limit.
   const out = new ReadableStream({
     async start(ctrl) {
       ctrl.enqueue(enc.encode(" "));
-      const models = [process.env.AI_MODEL || "claude-opus-5-5", "claude-sonnet-5-5"];
-      for (let i = 0; i < models.length; i++) {
+      const fail = (why) => ctrl.enqueue(enc.encode(`\n__ERROR__ ${why}`));
+      for (let i = 0; i < tries.length; i++) {
         try {
-          const stream = run(models[i]);
+          const stream = run(...tries[i]);
           stream.on("text", (t) => ctrl.enqueue(enc.encode(t)));
           const msg = await stream.finalMessage();
-          if (msg.stop_reason === "refusal" || msg.stop_reason === "max_tokens") ctrl.enqueue(enc.encode("\n__ERROR__"));
+          if (msg.stop_reason === "refusal" || msg.stop_reason === "max_tokens") fail(`stop ${msg.stop_reason}`);
           break;
         } catch (e) {
-          // a model the gateway does not serve: try the next one; anything else ends the draft
-          const retry = (e instanceof Anthropic.NotFoundError || e instanceof Anthropic.BadRequestError) && i < models.length - 1;
+          // a model or option the gateway does not serve: try the next form; anything else ends the draft
+          const retry = (e instanceof Anthropic.NotFoundError || e instanceof Anthropic.BadRequestError) && i < tries.length - 1;
           if (!retry) {
             console.error(e);
-            ctrl.enqueue(enc.encode("\n__ERROR__"));
+            fail(`${e instanceof Anthropic.APIError ? e.status : ""} ${String(e?.message || e).slice(0, 300)}`);
             break;
           }
         }

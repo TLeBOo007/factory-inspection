@@ -1158,7 +1158,7 @@ async function aiSummary(){
     await flush();
     const r=await Sync.api('../ai/summary',{method:'POST',body:JSON.stringify(aiPayload(o)),headers:{'content-type':'application/json'},signal:ac.signal});
     if(!r.ok){fail(r.status===401?'ยังไม่มีข้อมูลของรหัสซิงค์นี้บนเซิร์ฟเวอร์ กด “ซิงค์ตอนนี้” ที่หน้าแรกก่อนแล้วลองใหม่':r.status===503?'เว็บนี้ยังไม่ได้เปิด AI ของ Netlify':r.status===404||r.status===405?'เว็บนี้ยังไม่ได้เชื่อม GitHub กับ Netlify จึงยังใช้ AI ไม่ได้':'เซิร์ฟเวอร์ตอบกลับผิดพลาด ลองใหม่อีกครั้ง');return}
-    const t=await r.text();if(t.includes('__ERROR__'))throw 0;const d=JSON.parse(t);
+    const t=await r.text(),ei=t.indexOf('__ERROR__');if(ei>=0){fail('AI ตอบกลับผิดพลาด: '+esc(t.slice(ei+9).trim()||'ไม่ทราบสาเหตุ'));return}const d=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1));
     $('.mbox',m).innerHTML=`<b>ร่างจาก AI ตรวจทานและแก้ไขได้ก่อนนำไปใช้</b>
      ${W?'':`<div class="fld"><label for="ai_g">สภาพโดยทั่วไปของการติดตั้งอุปกรณ์</label><textarea id="ai_g" rows="4">${esc(d.general)}</textarea></div>`}
      <div class="fld"><label for="ai_c">ความเห็นและข้อเสนอแนะ</label><textarea id="ai_c" rows="10">${esc(d.comments)}</textarea></div>
@@ -1168,7 +1168,7 @@ async function aiSummary(){
       if(!W)o.sum.general=$('#ai_g',m).value;o.sum.comments=$('#ai_c',m).value;
       if(!o.sum.result){o.sum.result=d.result;if(d.result==='fix'&&!o.sum.days)o.sum.days=String(+d.days||30)}
       queueSave();m.remove();if(S.tab==='sum')renderTab();toast('ใส่ข้อความแล้ว แก้ไขต่อได้ในช่องด้านล่าง')});
-  }catch(e){if(e?.name==='AbortError')return;console.error(e);fail(e instanceof TypeError||e instanceof SyntaxError?'หน้านี้ยังไม่มีส่วนเซิร์ฟเวอร์ของ AI ต้องเปิดแอปจากเว็บ Netlify ที่เชื่อมกับ GitHub แล้ว (ไฟล์ที่เปิดจากเครื่องหรือเว็บที่ลากไฟล์ไปวางจะใช้ AI และซิงค์ไม่ได้)':'AI ตอบกลับผิดพลาด ลองใหม่อีกครั้ง')}
+  }catch(e){if(e?.name==='AbortError')return;console.error(e);fail(e instanceof SyntaxError&&location.protocol==='https:'?'เซิร์ฟเวอร์ตอบกลับมาไม่ใช่ผลจาก AI เว็บนี้อาจยังไม่ได้ deploy ส่วนฟังก์ชัน ('+esc(location.host)+')':e instanceof TypeError||e instanceof SyntaxError?'หน้านี้ยังไม่มีส่วนเซิร์ฟเวอร์ของ AI ต้องเปิดแอปจากเว็บ Netlify ที่เชื่อมกับ GitHub แล้ว (ไฟล์ที่เปิดจากเครื่องหรือเว็บที่ลากไฟล์ไปวางจะใช้ AI และซิงค์ไม่ได้)':'AI ตอบกลับผิดพลาด ลองใหม่อีกครั้ง')}
 }
 
 /* ====================== boot ====================== */
