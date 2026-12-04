@@ -133,9 +133,13 @@ body::before{content:"";position:fixed;inset:0 0 auto 0;height:env(safe-area-ins
 /* sizes set by the user: data 12-13pt (16-17.3px), headings 15-16pt (20-21.3px) */
 .pg.att{padding:0;position:relative;display:block;overflow:hidden}
 .pg.att .di{position:absolute;inset:26px;width:742px;height:1071px;object-fit:contain}
-.pg.att .cx{position:absolute;left:50%;top:50%;width:700px;margin-left:-350px;transform:translateY(-50%) rotate(-32deg);border-top:2.5px solid #16307e;border-bottom:2.5px solid #16307e;color:#16307e;text-align:center;font:700 25px/1.25 "TH Sarabun New",serif;letter-spacing:.01px;padding:5px 30px 8px;opacity:.9}
-.pg.att .cs{position:absolute;right:60px;bottom:84px;width:270px;text-align:center;color:#16307e;font:700 19px/1.2 "TH Sarabun New",serif;letter-spacing:.01px}
-.pg.att .cs img{display:block;height:54px;max-width:230px;margin:2px auto 0;object-fit:contain}
+.pg.att.ls{width:1123px;height:794px}.pg.att.ls .di{inset:18px;width:1087px;height:758px}
+.pg.att .cx{position:absolute;left:50%;top:50%;width:900px;margin-left:-450px;transform:translateY(-50%) rotate(-24deg);color:#1d43b8;text-align:center;font:400 22px/1.55 "TH Sarabun New",serif;letter-spacing:.01px;white-space:pre-wrap}
+.pg.att.ls .cx{font-size:27px;width:1100px;margin-left:-550px}
+.pg.att .cn{position:absolute;right:34px;bottom:28px;width:48%;color:#1d43b8;font:400 13.5px/1.32 "TH Sarabun New",serif;letter-spacing:.01px;white-space:pre-wrap}
+.pg.att.ls .cn{font-size:15px;width:43%}
+.pg.att .cs{position:absolute;right:70px;bottom:96px;width:250px;text-align:center;color:#1d43b8;font:700 17px/1.15 "TH Sarabun New",serif;letter-spacing:.01px}
+.pg.att .cs img{display:block;height:46px;max-width:220px;margin:2px auto 0;object-fit:contain}
 .docrow{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
 .docrow .ph{flex:none;width:64px;height:88px}.docrow .ph img{width:100%;height:100%;object-fit:cover}
 .docrow .dx{flex:1;min-width:0}.docrow input{width:100%}
@@ -538,7 +542,8 @@ function renderProfile(){
 /* ====================== attached documents (licence copies) ====================== */
 const DOC_USE={all:'ทุกฟอร์ม',diw:'เฉพาะกรมโรงงานฯ',dlpw:'เฉพาะกรมสวัสดิการฯ'};
 const pDocs=()=>S.profile?.docs||[];
-async function loadDocs(){for(const d of pDocs()){if(urls.has(d.id))continue;const b=await Store.getPhoto(d.id).catch(()=>null);if(b)urls.set(d.id,URL.createObjectURL(b))}}
+async function loadDocs(){for(const d of pDocs()){if(!urls.has(d.id)){const b=await Store.getPhoto(d.id).catch(()=>null);if(b)urls.set(d.id,URL.createObjectURL(b))}
+  if(urls.has(d.id)&&!docDim.has(d.id))await new Promise(r=>{const i=new Image();i.onload=()=>{docDim.set(d.id,{w:i.naturalWidth,h:i.naturalHeight});r()};i.onerror=r;i.src=urls.get(d.id)})}}
 function docsHTML(){const D=pDocs();if(!D.length&&!S.docBusy)return'<div class="note">ยังไม่มีเอกสารแนบ</div>';
   return D.map((d,i)=>`<div class="docrow"><span class="ph">${phSrc(d.id)?`<img src="${esc(phSrc(d.id))}" alt="">`:''}</span><div class="dx"><input data-k="P:docs.${i}.nm" value="${esc(d.nm||'')}" aria-label="ชื่อเอกสาร">
     <div class="chips" style="margin:6px 0 0">${Object.entries(DOC_USE).map(([k,l])=>`<button class="chip ${(d.use||'all')===k?'on':''}" data-act="docuse" data-i="${i}" data-v="${k}">${l}</button>`).join('')}</div>
@@ -564,13 +569,17 @@ async function addDocs(files){if(!docNew||!files.length)return;const {nm,use}=do
         (S.profile.docs=S.profile.docs||[]).push({id,nm:nm+(blobs.length>1?` หน้า ${j+1}`:''),use})}
     }catch(e){console.error(e);toast(e?.name==='QuotaExceededError'?'พื้นที่ในเครื่องเต็ม':e?.name==='PasswordException'?'ไฟล์ PDF นี้ติดรหัสผ่าน เปิดไม่ได้':'เปิดไฟล์นี้ไม่ได้ ลองใช้รูปถ่ายหรือ PDF อื่น')}
   }
-  S.docBusy=false;saveProfileSoon();rerenderDocs()}
+  await loadDocs();S.docBusy=false;saveProfileSoon();rerenderDocs()}
 const docsFor=o=>pDocs().filter(d=>(d.use||'all')==='all'||d.use===o.type);
-const attText=o=>o.rep?.attt??`ใช้สำหรับประกอบการตรวจสอบและรับรองระบบไฟฟ้า ${o.info.f_name||''} เท่านั้น`.replace(/\s+/g,' ');
-function docPages(host,o){const r=o.rep||{},I=o.info,sd=pd(o.sum?.sign_date||I.date_to||I.date||''),sig=o.sig?.eng||'';
-  const t=attText(o).trim(),fn=(I.f_name||'').trim(),ci=fn?t.indexOf(fn):-1,cx=ci>0?esc(t.slice(0,ci))+'<br>'+esc(t.slice(ci)):esc(t);   // keep the establishment name whole on its own line
-  return docsFor(o).filter(d=>phSrc(d.id)).map(d=>{const pg=document.createElement('div');pg.className='pg att';
-    pg.innerHTML=`<img class="di" src="${esc(phSrc(d.id))}">${r.attx!==false&&attText(o).trim()?`<div class="cx">${cx}</div>`:''}${r.atts!==false?`<div class="cs">รับรองสำเนาถูกต้อง${sig?`<img src="${esc(sig)}">`:'<div style="height:50px"></div>'}<div>(${esc(((I.eng_title||'')+(I.eng_name||''))||'........................................')})</div>${sd?`<div>${th(sd.d)} ${MON[sd.m-1]} ${th(sd.y+543)}</div>`:''}</div>`:''}`;
+const ATT_NOTE='วิศวกร ได้ดำเนินการตรวจสอบตามความรู้ซึ่งได้ทำดีที่สุดตามหลักวิชาชีพ หรือตามมาตรฐานที่อ้างอิงตามหลักของการติดตั้งและบำรุงรักษาทุกประการ โดยผู้ปฏิบัติงานจะต้องดำเนินการปฏิบัติให้ถูกต้องตามหลักวิศวกรรม และใช้งานอย่างถูกต้อง รวมถึงแนะนำให้ผู้ใช้งานปฏิบัติอย่างเคร่งครัด โดยคำนึงถึงความปลอดภัยเป็นหลัก';
+// cross text in the engineer's own style: purpose, establishment, registration number, address (filled from the job)
+function attAuto(o){const I=o.info,a=[I.f_addr&&'เลขที่ '+I.f_addr,I.f_moo&&'หมู่ที่ '+I.f_moo,I.f_soi&&'ซอย'+I.f_soi,I.f_road&&'ถนน'+I.f_road,I.f_tambon&&'ตำบล'+I.f_tambon,I.f_amphoe&&'อำเภอ'+I.f_amphoe,I.f_prov&&'จังหวัด'+I.f_prov].filter(Boolean).join(' ');
+  return['ใช้สำหรับรับรองงานตรวจสอบและรับรองระบบไฟฟ้าและบริภัณฑ์ไฟฟ้า','ชื่อสถานประกอบกิจการ '+(I.f_name||''),I.f_reg?'เลขทะเบียนโรงงานเลขที่ '+I.f_reg:I.f_jreg?'เลขทะเบียนนิติบุคคล '+I.f_jreg:'',a].filter(x=>x.trim()).join('\n')}
+const attText=o=>o.rep?.attt??attAuto(o),attNote=o=>o.rep?.attnt??ATT_NOTE;
+const docDim=new Map();
+function docPages(host,o){const r=o.rep||{},I=o.info,sd=pd(o.sum?.sign_date||I.date_to||I.date||''),sig=o.sig?.eng||'',t=attText(o).trim(),nt=attNote(o).trim();
+  return docsFor(o).filter(d=>phSrc(d.id)).map(d=>{const pg=document.createElement('div'),dm=docDim.get(d.id);pg.className='pg att'+(dm&&dm.w>dm.h*1.05?' ls':'');
+    pg.innerHTML=`<img class="di" src="${esc(phSrc(d.id))}">${r.attx!==false&&t?`<div class="cx">${esc(t)}</div>`:''}${r.attc?`<div class="cs">รับรองสำเนาถูกต้อง${sig?`<img src="${esc(sig)}">`:'<div style="height:44px"></div>'}<div>(${esc(((I.eng_title||'')+(I.eng_name||''))||'........................................')})</div>${sd?`<div>${th(sd.d)} ${MON[sd.m-1]} ${th(sd.y+543)}</div>`:''}</div>`:''}${r.attn!==false&&nt?`<div class="cn">${esc(nt)}</div>`:''}`;
     host.append(pg);return pg})}
 let pT;function saveProfileSoon(){markSave('รอบันทึก…');clearTimeout(pT);pT=setTimeout(async()=>{try{await Store.saveProfile(S.profile);markSave('บันทึกแล้ว ✓')}catch{markSave('บันทึกไม่สำเร็จ')}},700)}
 
@@ -647,8 +656,9 @@ function repTabHTML(){
   const opt=o.rep||{def:true,photos:true},tn=thPoints(o).length,thOn=tn&&opt.thermo!==false,dn=docsFor(o).length,dOn=dn&&opt.att!==false;
   return`<div class="sec"><h2>รายงานและใบรับรอง</h2><p class="note">${esc(TYPES[o.type].name)} ตามด้วย${[opt.def&&'รายการข้อบกพร่อง',opt.photos&&`ภาคผนวกรูปถ่าย (${n} รูป)`,thOn&&`รายงานส่องร้อน (${tn} จุด)`,dOn&&`เอกสารแนบ (${dn} หน้า)`].filter(Boolean).join(' และ')}</p>
    <div class="chips" style="margin:10px 0"><button class="chip ${opt.def?'on':''}" data-act="ropt" data-v="def">รายการข้อบกพร่องและข้อเสนอแนะ</button><button class="chip ${opt.photos?'on':''}" data-act="ropt" data-v="photos">ภาคผนวกรูปถ่าย</button>${tn?`<button class="chip ${thOn?'on':''}" data-act="ropt" data-v="thermo">รายงานส่องร้อน</button>`:''}${dn?`<button class="chip ${dOn?'on':''}" data-act="ropt" data-v="att">เอกสารแนบ (ใบ กว. ฯลฯ)</button>`:''}</div>
-   ${dOn?`<div class="card" style="margin:0 0 12px"><b>เอกสารแนบ ${dn} หน้า</b><div class="chips" style="margin:8px 0"><button class="chip ${opt.attx!==false?'on':''}" data-act="ropt" data-v="attx">พิมพ์ข้อความคาด</button><button class="chip ${opt.atts!==false?'on':''}" data-act="ropt" data-v="atts">ลงชื่อรับรองสำเนาถูกต้อง</button></div>
-     ${opt.attx!==false?`<div class="fld"><label for="x_att">ข้อความคาดบนสำเนา</label><input id="x_att" data-k="rep.attt" value="${esc(attText(o))}"></div>`:''}<p class="note" style="margin-top:6px">ปิดทั้งสองอย่างได้ ถ้าต้องการคาดและเซ็นด้วยปากกาหลังพิมพ์ เพิ่มหรือเปลี่ยนเอกสารได้ที่หน้าข้อมูลวิศวกร</p></div>`:!dn?`<p class="note" style="margin:0 0 12px">แนบสำเนาใบ กว. และเอกสารกรมสวัสดิการฯ ท้ายรายงานได้ ที่หน้าแรก › ข้อมูลวิศวกร</p>`:''}
+   ${dOn?`<div class="card" style="margin:0 0 12px"><b>เอกสารแนบ ${dn} หน้า</b><div class="chips" style="margin:8px 0"><button class="chip ${opt.attx!==false?'on':''}" data-act="ropt" data-v="attx">พิมพ์ข้อความคาด</button><button class="chip ${opt.attn!==false?'on':''}" data-act="ropt" data-v="attn">ข้อความรับรองของวิศวกร</button><button class="chip ${opt.attc?'on':''}" data-act="ropt" data-v="attc">ลงชื่อรับรองสำเนาถูกต้อง</button></div>
+     ${opt.attx!==false?`<div class="fld"><label for="x_att">ข้อความคาดกลางหน้า (เติมจากข้อมูลงานให้อัตโนมัติ แก้ได้)</label><textarea id="x_att" rows="4" data-k="rep.attt">${esc(attText(o))}</textarea></div>${opt.attt!=null?`<button class="btn sm" style="margin-top:6px" data-act="attauto">กลับไปใช้ข้อความอัตโนมัติ</button>`:''}`:''}
+     ${opt.attn!==false?`<div class="fld" style="margin-top:8px"><label for="x_attn">ข้อความรับรองมุมล่างขวา</label><textarea id="x_attn" rows="4" data-k="rep.attnt">${esc(attNote(o))}</textarea></div>`:''}<p class="note" style="margin-top:6px">ปิดได้ทุกตัวเลือก ถ้าต้องการคาดและเซ็นด้วยปากกาหลังพิมพ์ เอกสารแนวนอนจะพิมพ์เป็นหน้าแนวนอนให้เอง เพิ่มหรือเปลี่ยนเอกสารได้ที่หน้าข้อมูลวิศวกร</p></div>`:!dn?`<p class="note" style="margin:0 0 12px">แนบสำเนาใบ กว. และเอกสารกรมสวัสดิการฯ ท้ายรายงานได้ ที่หน้าแรก › ข้อมูลวิศวกร</p>`:''}
    <div class="row"><button class="btn pri" data-act="pdf" id="pdfb">สร้างและดาวน์โหลด PDF</button>${tn?`<button class="btn" data-act="pdfth">PDF เฉพาะรายงานส่องร้อน</button>`:''}<button class="btn" data-act="share" id="pdfsh" hidden>แชร์ไฟล์ (LINE/อีเมล)</button><span class="note" id="pdfs"></span></div>
    <div class="bar" style="margin-top:10px" hidden id="pdfbar"><i></i></div></div><div class="prev" id="prev"><div class="empty">กำลังจัดหน้า…</div></div>`;
 }
@@ -980,7 +990,7 @@ function buildPreview(){
   Promise.all(['400','700'].map(w=>document.fonts.load(`${w} 20px "TH Sarabun New"`,'ทดสอบ'))).catch(()=>{}).then(()=>{
     const pages=buildPages(host,S.cur);
     const W=Math.min(794,prev.clientWidth||794),s=W/794;prev.innerHTML='';
-    pages.forEach(p=>{const sh=document.createElement('div');sh.className='sheet';sh.style.width=W+'px';sh.style.height=Math.round(1123*s)+'px';p.style.transform=`scale(${s})`;sh.append(p);prev.append(sh)});
+    pages.forEach(p=>{const ls=p.classList.contains('ls'),z=ls?W/1123:s;const sh=document.createElement('div');sh.className='sheet';sh.style.width=W+'px';sh.style.height=Math.round((ls?794:1123)*z)+'px';p.style.transform=`scale(${z})`;sh.append(p);prev.append(sh)});
     host.remove();const n=$('#pdfs');if(n)n.textContent=`${pages.length} หน้า`;
   });
 }
@@ -996,8 +1006,9 @@ async function makePdf(only){
     await Promise.all([...host.querySelectorAll('img')].map(im=>im.complete?0:new Promise(r=>{im.onload=im.onerror=r})));
     const pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4',compress:true});
     for(let i=0;i<pages.length;i++){st.textContent=`กำลังสร้างหน้า ${i+1}/${pages.length}`;
-      const c=await window.html2canvas(pages[i],{scale:2,backgroundColor:'#ffffff',useCORS:true,logging:false,width:794,height:1123,windowWidth:794});
-      if(i)pdf.addPage();pdf.addImage(c.toDataURL('image/jpeg',.88),'JPEG',0,0,210,297,undefined,'FAST');prog((i+1)/pages.length)}
+      const ls=pages[i].classList.contains('ls'),pw=ls?1123:794,ph=ls?794:1123;   // landscape documents get a landscape sheet
+      const c=await window.html2canvas(pages[i],{scale:2,backgroundColor:'#ffffff',useCORS:true,logging:false,width:pw,height:ph,windowWidth:pw});
+      if(i)pdf.addPage('a4',ls?'l':'p');pdf.addImage(c.toDataURL('image/jpeg',.88),'JPEG',0,0,ls?297:210,ls?210:297,undefined,'FAST');prog((i+1)/pages.length)}
     const blob=pdf.output('blob');window.__pdf=blob;
     const I=S.cur.info,name=`${only==='th'?'รายงานส่องร้อน':S.cur.type==='diw'?'รายงานตรวจไฟฟ้า-กรอ':'บันทึกตรวจไฟฟ้า-กสร'}-${(I.f_name||'โรงงาน').replace(/[\\/:*?"<>|]/g,'').slice(0,60)}-${I.date||today()}.pdf`;
     S.lastPdf={blob,name};saveBlob(blob,`${only==='th'?'Thermography':S.cur.type==='diw'?'DIW-Electrical':'DLPW-Electrical'}-Report_${I.date||today()}_${S.cur.id.slice(-5)}.pdf`);st.textContent=`สร้าง PDF แล้ว (${pages.length} หน้า)`;
@@ -1059,7 +1070,7 @@ function trimSig(cv){const ctx=cv.getContext('2d'),{width:w,height:h}=cv,d=ctx.g
 app.addEventListener('input',e=>{const k=e.target.dataset?.k;if(!k)return;
   if(k.startsWith('P:docs.')){setP(S.profile,k.slice(2),e.target.value);saveProfileSoon();return}
   if(k.startsWith('P:')){S.profile[k.slice(2)]=e.target.value;saveProfileSoon();return}
-  if(k==='rep.attt'){S.cur.rep=S.cur.rep||{def:true,photos:true};clearTimeout(window.__attT);window.__attT=setTimeout(buildPreview,900)}
+  if(k==='rep.attt'||k==='rep.attnt'){S.cur.rep=S.cur.rep||{def:true,photos:true};clearTimeout(window.__attT);window.__attT=setTimeout(buildPreview,900)}
   setP(S.cur,k,e.target.value);queueSave();if(k==='info.f_name')refreshTop();
   const tm=/^groups\.(\w+)\.(\d+)\.th\.(\d+)\.(tmax|tref|tamb)$/.exec(k);   // live severity while typing temperatures
   if(tm){const c=thCalc(S.cur.groups[tm[1]][tm[2]].th[tm[3]],S.cur),key=`${tm[1]}-${tm[2]}-${tm[3]}`,x=document.getElementById('thr-'+key);if(x)x.innerHTML=thBadge(c);document.getElementById('thp-'+key)?.style.setProperty('--lc',c.lv!=null?TH_LV[c.lv].c:'var(--line)')}
@@ -1070,6 +1081,7 @@ app.addEventListener('click',async e=>{
   switch(a){
     case'home':if(S.cur)await flush();S.view='home';S.cur=null;S.del=null;render();scrollTo(0,0);break;
     case'profile':S.view='profile';S.docDel=null;render();scrollTo(0,0);break;
+    case'attauto':delete S.cur.rep.attt;queueSave();renderTab();break;
     case'docadd':docNew={nm:d.nm,use:d.use};$('#fDoc').click();break;
     case'docuse':pDocs()[+d.i].use=d.v;saveProfileSoon();rerenderDocs();break;
     case'docup':{const D=pDocs(),i=+d.i;[D[i-1],D[i]]=[D[i],D[i-1]];saveProfileSoon();rerenderDocs();break}
@@ -1103,7 +1115,7 @@ app.addEventListener('click',async e=>{
       S.cur.sum.comments=defs.map((x,i)=>{const un=unitName(x.g,x.u,x.ui);return`${i+1}. ${x.it.c} ${x.it.l.replace('{n}',uno(x.g,x.u,x.ui))}${un&&!x.it.l.includes('{n}')?' ('+un+')':''} [${ST[x.r.r]}]${x.r.n?' '+x.r.n.replace(/\n/g,' '):''}`}).join('\n');
       if(S.cur.type==='diw'&&!S.cur.sum.general)S.cur.sum.general=defs.some(x=>x.r.r==='fix')?'ระบบไฟฟ้าโดยรวมอยู่ในสภาพใช้งานได้ พบบางรายการต้องแก้ไขตามรายการข้อบกพร่องที่แนบ':'ระบบไฟฟ้าโดยรวมอยู่ในสภาพดี ใช้งานได้อย่างปลอดภัย มีข้อเสนอแนะให้ปรับปรุงบางรายการ';
       queueSave();renderTab();break}
-    case'ropt':{S.cur.rep=S.cur.rep||{def:true,photos:true};S.cur.rep[d.v]=['thermo','att','attx','atts'].includes(d.v)?S.cur.rep[d.v]===false:!S.cur.rep[d.v];queueSave();renderTab();break}
+    case'ropt':{S.cur.rep=S.cur.rep||{def:true,photos:true};S.cur.rep[d.v]=['thermo','att','attx','attn'].includes(d.v)?S.cur.rep[d.v]===false:!S.cur.rep[d.v];queueSave();renderTab();break}
     case'pdf':makePdf();break;
     case'pdfth':makePdf('th');break;
     case'aisum':aiSummary();break;
