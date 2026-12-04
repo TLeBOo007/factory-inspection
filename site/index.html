@@ -580,7 +580,7 @@ function sumHTML(){
    ${!o.sum.result?`<p class="note">แนะนำ: ${sug==='fix'?'ใช้งานได้ แต่ต้องแก้ไข (พบข้อต้องแก้ไข '+c.fix+' ข้อ)':'ใช้งานได้'}</p>`:''}
    ${W?'':`<div class="fld" style="margin-top:14px"><label for="x_gen">สภาพโดยทั่วไปของการติดตั้งอุปกรณ์</label><textarea id="x_gen" data-k="sum.general" rows="4">${esc(o.sum.general)}</textarea></div>`}
    <div class="fld" style="margin-top:14px"><label for="x_com">${W?'6. ความเห็นและข้อเสนอแนะ':'ความเห็นและข้อเสนอแนะ (พิมพ์ในหน้ารายการข้อบกพร่อง)'}</label><textarea id="x_com" data-k="sum.comments" rows="6">${esc(o.sum.comments)}</textarea></div>
-   <div class="row" style="margin-top:8px"><button class="btn sm ghost" data-act="autocom">เขียนความเห็นจากข้อที่ต้องปรับปรุง/แก้ไข</button></div></div>
+   <div class="row" style="margin-top:8px"><button class="btn sm pri" data-act="aisum">ให้ AI ร่างสรุปผล</button><button class="btn sm ghost" data-act="autocom">เขียนความเห็นจากข้อที่ต้องปรับปรุง/แก้ไข</button></div><p class="note" style="margin-top:6px">AI ร่างจากผลตรวจและผลส่องร้อนของงานนี้ คุณตรวจทานและแก้ไขข้อความได้ก่อนนำไปใช้ ต้องมีสัญญาณอินเทอร์เน็ต</p></div>
    <div class="sec"><h2>ลงนาม</h2><div class="sigs">
    ${W&&q2?sigBox('jur','นิติบุคคล (ม.11) / ผู้กระทำการแทน',o.info.jur_name):''}
    ${sigBox('eng',W?(q2?'บุคลากรวิศวกร ผู้ทดสอบ':'ผู้ทดสอบ (ม.9)'):'วิศวกรผู้ตรวจสอบ',o.info.eng_name)}
@@ -1043,6 +1043,7 @@ app.addEventListener('click',async e=>{
     case'ropt':{S.cur.rep=S.cur.rep||{def:true,photos:true};S.cur.rep[d.v]=d.v==='thermo'?S.cur.rep.thermo===false:!S.cur.rep[d.v];queueSave();renderTab();break}
     case'pdf':makePdf();break;
     case'pdfth':makePdf('th');break;
+    case'aisum':aiSummary();break;
     case'addth':{const u=S.cur.groups[d.g][+d.u];(u.th=u.th||[]).push({id:uid(),pt:'',ir:[],vis:[]});queueSave();rerenderTh(d.g,d.u);break}
     case'rmth':S.delT=`${d.g}-${d.u}-${d.i}`;rerenderTh(d.g,d.u);break;
     case'rmthyes':{const u=S.cur.groups[d.g][+d.u],t=u.th.splice(+d.i,1)[0];S.delT=null;[...(t.ir||[]),...(t.vis||[])].forEach(p=>Store.delPhoto(p.id).catch(()=>{}));queueSave();rerenderTh(d.g,d.u);thApply(S.cur,d.g,+d.u);break}
@@ -1135,6 +1136,39 @@ const Sync={code:'',meta:{ph:{}},tomb:{},busy:false,st:'',at:0,T:null,
 addEventListener('online',()=>Sync.soon(1000));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)Sync.soon(800)});
 setInterval(()=>{if(!document.hidden)Sync.run()},60000);
+
+/* ====================== AI draft of the summary ====================== */
+// Sends the findings only (no engineer identity, addresses or photos) and shows the draft for the engineer to edit.
+function aiPayload(o){
+  const I=o.info,keep=Object.fromEntries(Object.entries(I).filter(([k,v])=>v&&v.length!==0&&!/^(eng_|jur_|owner|q$|th_sn|f_(owner|addr|moo|soi|road|tambon|amphoe|tel|reg|jreg))/.test(k)));
+  return{form:o.type,info:keep,counts:counts(o),
+    units:TPL[o.type].filter(g=>!o.absent?.[g.k]).flatMap(g=>(o.groups[g.k]||[]).map((u,ui)=>({group:g.title,unit:unitName(g,u,ui)||undefined,
+      items:g.items.map(it=>{const r=u.it?.[it.id]||{};return r.r||r.n?{code:it.c,item:it.l.replace('{n}',uno(g,u,ui)),result:ST[r.r]||'ยังไม่ตรวจ',note:r.n||undefined,values:r.v&&Object.keys(r.v).length?r.v:undefined}:null}).filter(Boolean)}))),
+    thermal:thPoints(o).map(p=>({equipment:p.un,point:p.t.pt,tmax_c:p.c.mx,tref_c:p.c.rf,tamb_c:p.c.am,dT_ref:p.c.dR,dT_amb:p.c.dA,level:p.c.lv==null?undefined:TH_LV[p.c.lv].l,load:p.t.load||undefined,note:p.t.n||undefined}))};
+}
+async function aiSummary(){
+  const o=S.cur,W=o.type==='dlpw';
+  if(!Sync.code){toast('เปิดใช้ซิงค์ที่หน้าแรกก่อน จึงจะใช้ AI ได้');return}
+  if(!navigator.onLine){toast('ออฟไลน์อยู่ ใช้ AI ได้เมื่อมีสัญญาณ');return}
+  const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="mbox"><b>AI กำลังร่างสรุปผล…</b><p class="note" style="margin:0">ใช้เวลาประมาณครึ่งนาที</p><div class="row"><span style="flex:1"></span><button class="btn" data-x="cancel">ยกเลิก</button></div></div>`;
+  document.body.append(m);const ac=new AbortController();m.addEventListener('click',e=>{if(e.target.dataset?.x==='cancel'){ac.abort();m.remove()}});
+  const fail=t=>{$('.mbox',m).innerHTML=`<b>ร่างไม่สำเร็จ</b><p class="note" style="margin:0">${t}</p><div class="row"><span style="flex:1"></span><button class="btn pri" data-x="cancel">ปิด</button></div>`};
+  try{
+    await flush();
+    const r=await Sync.api('../ai/summary',{method:'POST',body:JSON.stringify(aiPayload(o)),headers:{'content-type':'application/json'},signal:ac.signal});
+    if(!r.ok){fail(r.status===401?'ยังไม่มีข้อมูลของรหัสซิงค์นี้บนเซิร์ฟเวอร์ กด “ซิงค์ตอนนี้” ที่หน้าแรกก่อนแล้วลองใหม่':r.status===503?'เว็บนี้ยังไม่ได้เปิด AI ของ Netlify':r.status===404||r.status===405?'เว็บนี้ยังไม่ได้เชื่อม GitHub กับ Netlify จึงยังใช้ AI ไม่ได้':'เซิร์ฟเวอร์ตอบกลับผิดพลาด ลองใหม่อีกครั้ง');return}
+    const t=await r.text();if(t.includes('__ERROR__'))throw 0;const d=JSON.parse(t);
+    $('.mbox',m).innerHTML=`<b>ร่างจาก AI ตรวจทานและแก้ไขได้ก่อนนำไปใช้</b>
+     ${W?'':`<div class="fld"><label for="ai_g">สภาพโดยทั่วไปของการติดตั้งอุปกรณ์</label><textarea id="ai_g" rows="4">${esc(d.general)}</textarea></div>`}
+     <div class="fld"><label for="ai_c">ความเห็นและข้อเสนอแนะ</label><textarea id="ai_c" rows="10">${esc(d.comments)}</textarea></div>
+     <p class="note" style="margin:0">AI เสนอสรุปผล: <b>${d.result==='fix'?`ใช้งานได้ แต่ต้องแก้ไขภายใน ${+d.days||30} วัน`:'ใช้งานได้'}</b> ${o.sum.result?'(ผลสรุปที่คุณเลือกไว้จะไม่ถูกเปลี่ยน)':'(จะเลือกให้ แก้ได้ภายหลัง)'}</p>
+     <div class="row"><span style="flex:1"></span><button class="btn" data-x="cancel">ไม่ใช้</button><button class="btn pri" data-x="use">ใช้ข้อความนี้</button></div>`;
+    m.addEventListener('click',e=>{if(e.target.dataset?.x!=='use'||S.cur!==o)return;
+      if(!W)o.sum.general=$('#ai_g',m).value;o.sum.comments=$('#ai_c',m).value;
+      if(!o.sum.result){o.sum.result=d.result;if(d.result==='fix'&&!o.sum.days)o.sum.days=String(+d.days||30)}
+      queueSave();m.remove();if(S.tab==='sum')renderTab();toast('ใส่ข้อความแล้ว แก้ไขต่อได้ในช่องด้านล่าง')});
+  }catch(e){if(e?.name==='AbortError')return;console.error(e);fail('เชื่อมต่อ AI ไม่สำเร็จ ลองใหม่อีกครั้ง')}
+}
 
 /* ====================== boot ====================== */
 render();

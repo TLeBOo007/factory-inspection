@@ -8,7 +8,7 @@ const json = (data, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
 
-async function prefix(code) {
+export async function prefix(code) {
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("fac-insp:" + code));
   return [...new Uint8Array(buf)].slice(0, 20).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
