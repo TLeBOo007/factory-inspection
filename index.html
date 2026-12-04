@@ -123,19 +123,22 @@ body::before{content:"";position:fixed;inset:0 0 auto 0;height:env(safe-area-ins
 .stat b{display:block;font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}
 .stat span{font-size:13px;color:var(--mut)}
 /* ---------- printed form (always white paper) ---------- */
-.pg{width:794px;height:1123px;background:#fff;color:#000;font:20px/1.42 "TH Sarabun New",serif;letter-spacing:.01px;padding:40px 58px 44px;display:flex;flex-direction:column}
-.pg .pn{text-align:center;height:26px;font-size:20px}
+/* sizes measured from the official PDFs: DIW body 16pt, checklist table 15pt, headings 18pt bold, notes 14pt;
+   DLPW body and table 16pt, headings 18pt bold, notes 14pt. 1pt = 4/3 px on a 794px-wide A4 page */
+.pg{--fs:21.33px;--ft:20px;--fh:24px;--fn:18.67px;width:794px;height:1123px;background:#fff;color:#000;font:var(--fs)/1.34 "TH Sarabun New",serif;letter-spacing:.01px;padding:40px 70px 44px 90px;display:flex;flex-direction:column}
+.pg.dlpw h4{white-space:nowrap}.pg.dlpw{--ft:21.33px;padding:40px 50px 44px 108px}
+.pg .pn{text-align:center;height:28px;font-size:var(--fs)}
 .pg .bd{flex:1;overflow:hidden;min-height:0}
-.pg h4{font-size:22px;line-height:1.35;text-align:center;margin:6px 0 10px;font-weight:700}
+.pg h4{font-size:var(--fh);line-height:1.3;text-align:center;margin:6px 0 10px;font-weight:700}
 .pg p{margin:0 0 3px}
 .pg .ind{text-indent:48px}
 .pg .f{display:inline-block;border-bottom:1px dotted #000;min-width:44px;padding:0 5px;text-align:center;line-height:1.35;text-indent:0}
 .pg .f.l{min-width:140px}.pg .f.xl{min-width:250px}
 .pg .rt{text-align:right}
 .pg table{width:100%;border-collapse:collapse;table-layout:fixed}
-.pg th,.pg td{border:1px solid #000;padding:3px 5px;vertical-align:top;font-size:18.5px;line-height:1.32}
-.pg th{font-weight:700;text-align:center;vertical-align:middle;font-size:17px;padding:3px 2px}
-.pg td.ck{text-align:center;vertical-align:middle}
+.pg th,.pg td{border:1px solid #000;padding:3px 5px;vertical-align:top;font-size:var(--ft);line-height:1.28}
+.pg th{font-weight:700;text-align:center;vertical-align:middle;font-size:var(--ft);line-height:1.15;padding:3px 2px}
+.pg td{overflow-wrap:anywhere}.pg td.ck{text-align:center;vertical-align:middle}
 .pg .cb{display:inline-block;width:12px;height:12px;border:1px solid #000;position:relative;vertical-align:-1px;margin-right:4px}
 .pg .cb.on::after,.pg .tk::after{content:"";position:absolute;left:3px;top:-1px;width:4px;height:9px;border:solid #000;border-width:0 2px 2px 0;transform:rotate(45deg)}
 .pg .tk{display:inline-block;width:12px;height:14px;position:relative}
@@ -143,12 +146,12 @@ body::before{content:"";position:fixed;inset:0 0 auto 0;height:env(safe-area-ins
 .pg .sgr{display:grid;grid-template-columns:1fr 1fr;gap:36px}
 .pg .sgi{height:54px;display:flex;align-items:flex-end;justify-content:center}
 .pg .sgi img{max-height:54px;max-width:220px}
-.pg .ss{font-size:17px;line-height:1.32}
+.pg .ss{font-size:var(--fn);line-height:1.3}
 .pg .pgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px}
 .pg figure{margin:0;border:1px solid #000;padding:6px;break-inside:avoid}
 .pg figure .im{height:250px;display:flex;align-items:center;justify-content:center;background:#f2f2f2;overflow:hidden}
 .pg figure img{max-width:100%;max-height:250px;display:block}
-.pg figcaption{font-size:18px;line-height:1.3;margin-top:5px}
+.pg figcaption{font-size:var(--fn);line-height:1.3;margin-top:5px}
 .pg .gap{height:10px}
 .pg .ln{display:flex;align-items:baseline;column-gap:6px;margin-bottom:1px}
 .pg .ln.wr{flex-wrap:wrap}
@@ -159,8 +162,8 @@ body::before{content:"";position:fixed;inset:0 0 auto 0;height:env(safe-area-ins
 .pg .op{display:inline-block;margin-right:22px;white-space:nowrap}
 .pg .hg2{padding-left:58px;text-indent:-26px;margin-bottom:3px}
 .pg .tl{border-bottom:1px dotted #000;min-height:1.28em;padding:0 4px}
-.pg .sg{display:flex;flex-direction:column;gap:2px}.pg .sg .c{text-align:center;white-space:nowrap;font-size:19px}
-.pg .nt{display:flex;gap:10px;font-size:17px;line-height:1.32}.pg .nt>div{padding-left:18px}.pg .nt>span{flex:none}.pg .hg{padding-left:18px;text-indent:-18px}
+.pg .sg{display:flex;flex-direction:column;gap:2px}.pg .sg .c{text-align:center;white-space:nowrap}
+.pg .nt{display:flex;gap:10px;font-size:var(--fn);line-height:1.3}.pg .nt>div{padding-left:18px}.pg .nt>span{flex:none}.pg .hg{padding-left:18px;text-indent:-18px}
 .pg .sigpage{padding-left:90px}.pg .sl{margin-bottom:16px}.pg .sl .c{padding-left:60px}
 .pg .sl .sgi{justify-content:flex-start;padding-left:200px;height:44px;margin-bottom:-16px}
 .pg .sg .sgi{margin-bottom:-14px}
@@ -322,7 +325,10 @@ function newInsp(type){
 function allItems(o){const out=[];TPL[o.type].forEach(g=>{if(o.absent?.[g.k])return;(o.groups[g.k]||[]).forEach((u,ui)=>g.items.forEach(it=>{const r=u.it?.[it.id]||{};if(it.other&&!r.r&&!r.n&&!(r.ph||[]).length)return;out.push({g,u,ui,it,r})}))});return out}
 function counts(o){const c={ok:0,imp:0,fix:0,na:0,todo:0,total:0};allItems(o).forEach(x=>{c.total++;c[x.r.r||'todo']++});return c}
 const tallyHTML=o=>`<div class="tally" aria-label="ผลรายการตรวจ">${allItems(o).map(x=>`<i class="${x.r.r||''}"></i>`).join('')}</div>`;
-const unitName=(g,u,ui)=>g.rep?(g.named?(u.n||`รายการที่ ${ui+1}`):`${g.unit} ${u.n||ui+1}`):'';
+// running number = position in the list, so it renumbers itself when a unit is added or removed
+const unitNm=u=>u?(u.nm??(/^\d*$/.test(u.n||'')?'':u.n)):'';
+const uno=(g,u,ui)=>`${ui+1}${unitNm(u)?` (${unitNm(u)})`:''}`;
+const unitName=(g,u,ui)=>g.rep?(g.named?`ลำดับที่ ${ui+1} ${u.n||''}`.trim():`${g.unit} ${uno(g,u,ui)}`):'';
 
 /* ====================== views ====================== */
 const app=$('#app');
@@ -395,8 +401,9 @@ function renderTab(){
 }
 function groupHTML(g){
   const o=S.cur,abs=o.absent?.[g.k],units=o.groups[g.k]||[];
-  return`<div class="grp" id="g-${g.k}"><div class="gh"><h3>${esc(g.title)}</h3><button class="chip ${abs?'on':''}" data-act="absent" data-g="${g.k}">ไม่มีในโรงงานนี้</button></div>
-   ${abs?'':units.map((u,ui)=>`<div class="unit"><div class="uh">${g.rep?`<b>${esc(g.unit)}</b><input style="width:${g.named?'220px':'80px'}" data-k="groups.${g.k}.${ui}.n" value="${esc(u.n)}" ${g.named?'placeholder="เช่น มอเตอร์ปั๊มน้ำ"':''}>`:''}
+  return`<div class="grp" id="g-${g.k}"><div class="gh"><h3>${esc(g.title)}${g.rep&&!abs?` <span class="note">(${units.length} ${g.named?'รายการ':g.k==='tx'?'ลูก':g.k==='sub'?'แผง':'ตู้'})</span>`:''}</h3>${g.rep&&!abs?`<button class="chip" data-act="addunit" data-g="${g.k}">+ เพิ่ม</button>`:''}<button class="chip ${abs?'on':''}" data-act="absent" data-g="${g.k}">ไม่มีในโรงงานนี้</button></div>
+   ${abs?'':units.map((u,ui)=>`<div class="unit"><div class="uh">${g.rep?(g.named?`<b>${ui+1}.</b><input style="width:220px" data-k="groups.${g.k}.${ui}.n" value="${esc(u.n)}" placeholder="ชื่อ เช่น มอเตอร์ปั๊มน้ำ">`
+      :`<b>${esc(g.unit)} ${ui+1}</b><input style="width:150px" data-k="groups.${g.k}.${ui}.nm" value="${esc(unitNm(u))}" placeholder="ชื่อ/รหัส (ถ้ามี)">`):''}
      <span style="flex:1"></span><button class="btn sm ghost" data-act="allok" data-g="${g.k}" data-u="${ui}">ข้อที่ว่าง = ใช้ได้</button>${g.rep?(S.delU===g.k+ui?`<button class="btn sm danger" data-act="rmunityes" data-g="${g.k}" data-u="${ui}">ยืนยันลบ</button>`:`<button class="btn sm ghost" data-act="rmunit" data-g="${g.k}" data-u="${ui}">ลบ</button>`):''}</div>
      ${g.uf?`<div class="vals">${g.uf.map(f=>fieldHTML(f,u,`groups.${g.k}.${ui}.`)).join('')}</div>`:''}
      <div>${g.items.map(it=>itemHTML(g,ui,it)).join('')}</div></div>`).join('')}
@@ -404,7 +411,7 @@ function groupHTML(g){
 }
 function itemHTML(g,ui,it){
   const u=S.cur.groups[g.k][ui],r=u.it?.[it.id]||{},base=`groups.${g.k}.${ui}.it.${it.id}.`,key=`${g.k}|${ui}|${it.id}`;
-  const lab=it.l.replace('{n}',u.n||ui+1);
+  const lab=it.l.replace('{n}',uno(g,u,ui));
   return`<div class="it ${r.r||''}" id="it-${g.k}-${ui}-${it.id}"><div class="ith"><span class="c">${it.c}</span><span class="l">${esc(lab)}</span></div>
    ${it.s?`<div class="subs">${it.s.map(s=>`<button type="button" data-act="sub" data-key="${key}" data-v="${esc(s)}">${esc(s)}</button>`).join('')}</div>`:''}
    ${it.f?`<div class="vals">${it.f.map(f=>fieldHTML(f,r.v||{},base+'v.')).join('')}</div>`:''}
@@ -562,7 +569,7 @@ function blocks(o){
      ${L('i2',OP(I.asb==='มี','มี')+OP(I.asb==='ไม่มี','ไม่มี'),'เหตุผล',V(I.asb==='ไม่มี'?I.asb_why:''))}<div class="gap"></div>
      ${L('','๔. รายงานผลการตรวจสอบและบำรุงรักษาระบบไฟฟ้าและบริภัณฑ์ไฟฟ้า')}`);
   }
-  const head=`<tr><th style="width:14%">อุปกรณ์</th><th style="width:39%">รายการตรวจสอบ</th><th style="width:8%">ใช้ได้</th><th style="width:10%">ควร<br>ปรับปรุง</th><th style="width:9%">ต้อง<br>แก้ไข</th><th>คำแนะนำ/<br>ความเห็น</th></tr>`;
+  const head=`<tr><th style="width:14%">อุปกรณ์</th><th style="width:36%">รายการตรวจสอบ</th><th style="width:8%">ใช้ได้</th><th style="width:12%">ควร<br>ปรับปรุง</th><th style="width:10%">ต้อง<br>แก้ไข</th><th>คำแนะนำ/<br>ความเห็น</th></tr>`;
   let lastCol='';
   TPL[o.type].forEach(g=>{
     const units=o.absent?.[g.k]?[null]:[...(o.groups[g.k]||[])];
@@ -570,11 +577,11 @@ function blocks(o){
     units.forEach((u,ui)=>{
       g.items.forEach((it,ii)=>{
         const col=g.col!==lastCol?g.col:'';lastCol=g.col;
-        const r=u?.it?.[it.id]||{};const lab=it.l.replace('{n}',u?(u.n||ui+1):'');
+        const r=u?.it?.[it.id]||{};const lab=it.l.replace('{n}',u?uno(g,u,ui):'');
         let body=`<b>${th(it.c)}</b> ${esc(lab)}`;
         if(ii===0&&g.uf&&u)body=g.uf.map(f=>L('',esc(f.l),V(u[f.k]))).join('')+body;
         if(ii===0&&g.named)body=L('','ชื่อบริภัณฑ์ไฟฟ้า',V(u?.n))+body;
-        if(ii===0&&g.k==='sub'&&u)body=L('',`<b>${th(g.title.split(' ')[0])}</b> แผงย่อยที่`,V(u.n))+body;
+        if(ii===0&&g.k==='sub'&&u)body=L('',`<b>${th(g.title.split(' ')[0])}</b> แผงย่อยที่`,V(uno(g,u,ui)))+body;
         if(ii===0&&g.k==='lvm')body=`<div><b>${th(g.title.split(' ')[0])}</b> วงจรเมน (Main Circuit)</div>`+body;
         if(it.f&&u)body+=`<div style="padding-left:16px">${fieldsReport(it.f,r.v||{})}</div>`;
         if(it.s)body+=`<div style="padding-left:16px">${it.s.map(s=>'- '+esc(s)).join('<br>')}</div>`;
@@ -617,10 +624,10 @@ function blocks(o){
   if(opt.def){
     B.push({brk:1});
     add(`<h4>รายการข้อบกพร่องและข้อเสนอแนะ</h4><p style="text-align:center">${esc(I.f_name||'')} · ตรวจเมื่อ ${esc(thDate(I.date))}</p><p>พบรายการ “ต้องแก้ไข” ${th(defs.filter(x=>x.r.r==='fix').length)} รายการ และ “ควรปรับปรุง” ${th(defs.filter(x=>x.r.r==='imp').length)} รายการ${res==='fix'&&o.sum.days?` กำหนดแก้ไขให้แล้วเสร็จภายใน ${th(o.sum.days)} วัน`:''}</p>`);
-    const h2=`<tr><th style="width:7%">ลำดับ</th><th style="width:36%">รายการ</th><th style="width:13%">ผล</th><th>คำแนะนำ/ความเห็น</th><th style="width:11%">ภาพที่</th></tr>`;
+    const h2=`<tr><th style="width:7%">ลำดับ</th><th style="width:36%">รายการ</th><th style="width:16%">ผล</th><th>คำแนะนำ/ความเห็น</th><th style="width:11%">ภาพที่</th></tr>`;
     if(!defs.length)add(`<p style="text-align:center;padding:20px">ไม่พบรายการที่ต้องปรับปรุงหรือแก้ไข</p>`);
     defs.sort((a,b)=>(a.r.r==='fix'?0:1)-(b.r.r==='fix'?0:1)).forEach((x,i)=>{const refs=pref.get(`${x.g.k}|${x.ui}|${x.it.id}`);const un=unitName(x.g,x.u,x.ui);
-      B.push({table:2,head:h2,html:`<tr><td class="ck">${th(i+1)}</td><td><b>${th(x.it.c)}</b> ${esc(x.it.l.replace('{n}',x.u.n||x.ui+1))}${un&&!x.it.l.includes('{n}')?`<br><span class="ss">${esc(un)}</span>`:''}</td><td class="ck"><b>${x.r.r==='fix'?'ต้องแก้ไข':'ควรปรับปรุง'}</b></td><td>${esc(x.r.n||'').replace(/\n/g,'<br>')}</td><td class="ck">${refs?refs.map(th).join(', '):'-'}</td></tr>`})});
+      B.push({table:2,head:h2,html:`<tr><td class="ck">${th(i+1)}</td><td><b>${th(x.it.c)}</b> ${esc(x.it.l.replace('{n}',uno(x.g,x.u,x.ui)))}${un&&!x.it.l.includes('{n}')?`<br><span class="ss">${esc(un)}</span>`:''}</td><td class="ck"><b>${x.r.r==='fix'?'ต้องแก้ไข':'ควรปรับปรุง'}</b></td><td>${esc(x.r.n||'').replace(/\n/g,'<br>')}</td><td class="ck">${refs?refs.map(th).join(', '):'-'}</td></tr>`})});
     if(o.sum.comments&&!W)add(`<div class="gap"></div><p><b>ความเห็นและข้อเสนอแนะเพิ่มเติม</b></p><p style="white-space:pre-wrap">${esc(o.sum.comments)}</p>`);
   }
   if(opt.photos&&photos.length){
@@ -628,7 +635,7 @@ function blocks(o){
     for(let i=0;i<photos.length;i+=2){
       const cell=(p,n)=>{if(!p)return'<div></div>';let cap;
         if(p.gen)cap=`<b>ภาพที่ ${th(n)}</b> ${esc(p.cap||'ภาพรวมสถานที่')}`;
-        else{const un=unitName(p.g,p.u,p.ui);cap=`<b>ภาพที่ ${th(n)}</b> ข้อ ${th(p.it.c)} ${esc(p.it.l.replace('{n}',p.u.n||p.ui+1))}${un&&!p.it.l.includes('{n}')?' ('+esc(un)+')':''}${p.r.r?` · <b>${ST[p.r.r]}</b>`:''}${p.r.n?'<br>'+esc(p.r.n.split('\n')[0]).slice(0,140):''}`}
+        else{const un=unitName(p.g,p.u,p.ui);cap=`<b>ภาพที่ ${th(n)}</b> ข้อ ${th(p.it.c)} ${esc(p.it.l.replace('{n}',uno(p.g,p.u,p.ui)))}${un&&!p.it.l.includes('{n}')?' ('+esc(un)+')':''}${p.r.r?` · <b>${ST[p.r.r]}</b>`:''}${p.r.n?'<br>'+esc(p.r.n.split('\n')[0]).slice(0,140):''}`}
         return`<figure><div class="im"><img src="${esc(phSrc(p.id))}"></div><figcaption>${cap}</figcaption></figure>`};
       add(`<div class="pgrid" style="margin-bottom:14px">${cell(photos[i],i+1)}${cell(photos[i+1],i+2)}</div>`);
     }
@@ -636,9 +643,9 @@ function blocks(o){
   return B;
 }
 function daysBetween(a,b){const x=pd(a),y=pd(b);if(!x)return'';if(!y)return'1';return String(Math.round((Date.UTC(y.y,y.m-1,y.d)-Date.UTC(x.y,x.m-1,x.d))/864e5)+1)}
-function paginate(host,B){
+function paginate(host,B,type){
   host.innerHTML='';const pages=[];let pg,bd,tbl=null;
-  const np=()=>{pg=document.createElement('div');pg.className='pg';pg.innerHTML=`<div class="pn"></div><div class="bd"></div>`;host.append(pg);pages.push(pg);bd=pg.lastChild;tbl=null};
+  const np=()=>{pg=document.createElement('div');pg.className='pg '+(type||'');pg.innerHTML=`<div class="pn"></div><div class="bd"></div>`;host.append(pg);pages.push(pg);bd=pg.lastChild;tbl=null};
   const over=()=>bd.scrollHeight>bd.clientHeight+1;
   np();
   for(const b of B){
@@ -656,13 +663,18 @@ function paginate(host,B){
   }
   if(!bd.childNodes.length&&pages.length>1){pg.remove();pages.pop()}
   pages.forEach((p,i)=>{p.firstChild.textContent=i?`-${th(i+1)}-`:''});
+  // keep official sizes, but if a single form line is too long for the width, shrink just that line a little (down to 85%)
+  pages.forEach(p=>{const tight=l=>l.scrollWidth>l.clientWidth+1||[...l.querySelectorAll('.fl')].some(x=>x.scrollWidth>x.clientWidth+1);
+    p.querySelectorAll('.ln,.dlpw h4').forEach(l=>{let f=parseFloat(getComputedStyle(l).fontSize),m=f*.85;while(tight(l)&&f>m){f-=.5;l.style.fontSize=f+'px'}});
+    // a block that cannot be split (e.g. page 1) and still overflows: shrink that page's text slightly (down to 90%)
+    const b=p.lastChild;let s=1;while(b.scrollHeight>b.clientHeight+1&&s>.9){s-=.02;b.style.fontSize=`calc(var(--fs) * ${s.toFixed(2)})`}});
   return pages;
 }
 function buildPreview(){
   const prev=$('#prev');if(!prev)return;
   const host=document.createElement('div');host.style.cssText='position:absolute;left:-12000px;top:0;width:794px';document.body.append(host);
   Promise.all(['400','700'].map(w=>document.fonts.load(`${w} 20px "TH Sarabun New"`,'ทดสอบ'))).catch(()=>{}).then(()=>{
-    const pages=paginate(host,blocks(S.cur));
+    const pages=paginate(host,blocks(S.cur),S.cur.type);
     const W=Math.min(794,prev.clientWidth||794),s=W/794;prev.innerHTML='';
     pages.forEach(p=>{const sh=document.createElement('div');sh.className='sheet';sh.style.width=W+'px';sh.style.height=Math.round(1123*s)+'px';p.style.transform=`scale(${s})`;sh.append(p);prev.append(sh)});
     host.remove();const n=$('#pdfs');if(n)n.textContent=`${pages.length} หน้า`;
@@ -676,7 +688,7 @@ async function makePdf(){
   try{
     await flush();st.textContent='กำลังเตรียม…';prog(.03);await loadLibs();await document.fonts.ready;
     await Promise.all(['400','700'].map(w=>document.fonts.load(`${w} 20px "TH Sarabun New"`,'ทดสอบ')));
-    const pages=paginate(host,blocks(S.cur));
+    const pages=paginate(host,blocks(S.cur),S.cur.type);
     await Promise.all([...host.querySelectorAll('img')].map(im=>im.complete?0:new Promise(r=>{im.onload=im.onerror=r})));
     const pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4',compress:true});
     for(let i=0;i<pages.length;i++){st.textContent=`กำลังสร้างหน้า ${i+1}/${pages.length}`;
@@ -764,7 +776,7 @@ app.addEventListener('click',async e=>{
     case'sub':{const[gk,ui,id]=d.key.split('|');const u=S.cur.groups[gk][+ui];u.it=u.it||{};const r=u.it[id]=u.it[id]||{};r.n=(r.n?r.n.replace(/\s*$/,'')+'\n':'')+'- '+d.v+': ';queueSave();rerenderItem(d.key);const ta=document.querySelector(`#it-${gk}-${ui}-${id} textarea`);if(ta){ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length)}break}
     case'allok':{const g=TPL[S.cur.type].find(x=>x.k===d.g),u=S.cur.groups[d.g][+d.u];u.it=u.it||{};let n=0;g.items.forEach(it=>{if(it.other)return;const r=u.it[it.id]=u.it[it.id]||{};if(!r.r){r.r='ok';n++}});queueSave();const y=scrollY;renderTab();scrollTo(0,y);refreshTop();toast(`ตั้งเป็น “ใช้ได้” ${n} ข้อ`);break}
     case'absent':{S.cur.absent=S.cur.absent||{};S.cur.absent[d.g]=!S.cur.absent[d.g];queueSave();const y=scrollY;renderTab();scrollTo(0,y);refreshTop();break}
-    case'addunit':{const arr=S.cur.groups[d.g];const g=TPL[S.cur.type].find(x=>x.k===d.g);arr.push({n:g.named?'':String(arr.length+1),it:{}});queueSave();renderTab();document.querySelector(`#g-${d.g} .unit:nth-last-of-type(2)`)?.scrollIntoView({block:'start'});refreshTop();break}
+    case'addunit':{const arr=S.cur.groups[d.g];const g=TPL[S.cur.type].find(x=>x.k===d.g);arr.push({n:'',nm:'',it:{}});queueSave();renderTab();document.querySelector(`#g-${d.g} .unit:nth-last-of-type(2)`)?.scrollIntoView({block:'start'});refreshTop();break}
     case'rmunit':S.delU=d.g+d.u;{const y=scrollY;renderTab();scrollTo(0,y)}break;
     case'rmunityes':{S.cur.groups[d.g].splice(+d.u,1);S.delU=null;queueSave();const y=scrollY;renderTab();scrollTo(0,y);refreshTop();break}
     case'addph':phTarget=d.path;$(d.src==='cam'?'#fCam':'#fLib').click();break;
@@ -773,7 +785,7 @@ app.addEventListener('click',async e=>{
     case'fillprof':{const p=S.profile||{};PKEYS.forEach(k=>{if(p[k])S.cur.info[k]=p[k]});if(p.sig&&!S.cur.sig.eng)S.cur.sig.eng=p.sig;queueSave();renderTab();toast('เติมข้อมูลวิศวกรแล้ว');break}
     case'saveprof':{PKEYS.forEach(k=>{if(S.cur.info[k])S.profile[k]=S.cur.info[k]});if(S.cur.sig?.eng)S.profile.sig=S.cur.sig.eng;try{await Store.saveProfile(S.profile);toast('บันทึกเป็นข้อมูลวิศวกรเริ่มต้นแล้ว')}catch{toast('บันทึกไม่สำเร็จ')}break}
     case'autocom':{const defs=allItems(S.cur).filter(x=>x.r.r==='fix'||x.r.r==='imp');if(!defs.length){toast('ยังไม่มีข้อที่ควรปรับปรุงหรือต้องแก้ไข');break}
-      S.cur.sum.comments=defs.map((x,i)=>{const un=unitName(x.g,x.u,x.ui);return`${i+1}. ${x.it.c} ${x.it.l.replace('{n}',x.u.n||x.ui+1)}${un&&!x.it.l.includes('{n}')?' ('+un+')':''} [${ST[x.r.r]}]${x.r.n?' '+x.r.n.replace(/\n/g,' '):''}`}).join('\n');
+      S.cur.sum.comments=defs.map((x,i)=>{const un=unitName(x.g,x.u,x.ui);return`${i+1}. ${x.it.c} ${x.it.l.replace('{n}',uno(x.g,x.u,x.ui))}${un&&!x.it.l.includes('{n}')?' ('+un+')':''} [${ST[x.r.r]}]${x.r.n?' '+x.r.n.replace(/\n/g,' '):''}`}).join('\n');
       if(S.cur.type==='diw'&&!S.cur.sum.general)S.cur.sum.general=defs.some(x=>x.r.r==='fix')?'ระบบไฟฟ้าโดยรวมอยู่ในสภาพใช้งานได้ พบบางรายการต้องแก้ไขตามรายการข้อบกพร่องที่แนบ':'ระบบไฟฟ้าโดยรวมอยู่ในสภาพดี ใช้งานได้อย่างปลอดภัย มีข้อเสนอแนะให้ปรับปรุงบางรายการ';
       queueSave();renderTab();break}
     case'ropt':{S.cur.rep=S.cur.rep||{def:true,photos:true};S.cur.rep[d.v]=!S.cur.rep[d.v];queueSave();renderTab();break}
