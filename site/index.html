@@ -131,6 +131,14 @@ body::before{content:"";position:fixed;inset:0 0 auto 0;height:env(safe-area-ins
 .code{font:600 18px/1.3 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;user-select:all;overflow-wrap:anywhere}
 /* ---------- thermal scan report pages ---------- */
 /* sizes set by the user: data 12-13pt (16-17.3px), headings 15-16pt (20-21.3px) */
+.pg.att{padding:0;position:relative;display:block;overflow:hidden}
+.pg.att .di{position:absolute;inset:26px;width:742px;height:1071px;object-fit:contain}
+.pg.att .cx{position:absolute;left:50%;top:50%;width:700px;margin-left:-350px;transform:translateY(-50%) rotate(-32deg);border-top:2.5px solid #16307e;border-bottom:2.5px solid #16307e;color:#16307e;text-align:center;font:700 25px/1.25 "TH Sarabun New",serif;letter-spacing:.01px;padding:5px 30px 8px;opacity:.9}
+.pg.att .cs{position:absolute;right:60px;bottom:84px;width:270px;text-align:center;color:#16307e;font:700 19px/1.2 "TH Sarabun New",serif;letter-spacing:.01px}
+.pg.att .cs img{display:block;height:54px;max-width:230px;margin:2px auto 0;object-fit:contain}
+.docrow{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.docrow .ph{flex:none;width:64px;height:88px}.docrow .ph img{width:100%;height:100%;object-fit:cover}
+.docrow .dx{flex:1;min-width:0}.docrow input{width:100%}
 .pg.th{padding:30px 54px 34px;--fs:16.7px;--ft:16.7px;--fn:16px;line-height:1.4}
 .pg.th .pn{display:flex;justify-content:space-between;align-items:flex-end;height:26px;border-bottom:1.5px solid #15171a;font-size:16px;color:#555;margin-bottom:14px;text-align:left;padding-bottom:3px}
 .pg.th .pn b{color:#15171a}
@@ -234,6 +242,7 @@ body::before{content:"";position:fixed;inset:0 0 auto 0;height:env(safe-area-ins
 <div id="app"><div class="band"><div class="wrap"><h1>ตรวจไฟฟ้าโรงงาน</h1><p>กำลังเปิด…</p></div></div><div class="hz"></div></div>
 <input type="file" id="fCam" class="hide" accept="image/*" capture="environment">
 <input type="file" id="fLib" class="hide" accept="image/*" multiple>
+<input type="file" id="fDoc" class="hide" accept="image/*,application/pdf" multiple>
 <input type="file" id="fRes" class="hide" accept=".json,application/json">
 
 <script>
@@ -355,7 +364,7 @@ const tx=(st,mode,fn)=>new Promise((ok,no)=>{const t=idb.transaction(st,mode),os
 const urls=new Map();
 const Store={
   async init(){idb=await idbOpen();try{S.persist=await navigator.storage?.persist?.()}catch{}},
-  async subscribe(){S.list=(await tx('insp','readonly',os=>os.getAll()))||[];S.profile=(await tx('kv','readonly',os=>os.get('profile')))||{};S.loaded=true;render()},
+  async subscribe(){S.list=(await tx('insp','readonly',os=>os.getAll()))||[];S.profile=(await tx('kv','readonly',os=>os.get('profile')))||{};await loadDocs();S.loaded=true;render()},
   save:o=>tx('insp','readwrite',os=>os.put(clone(o),o.id)),
   async remove(id){const o=S.list.find(x=>x.id===id);await tx('insp','readwrite',os=>os.delete(id));if(o)for(const pid of photoIds(o))await Store.delPhoto(pid)},
   saveProfile:p=>{p._u=Date.now();Sync.soon();return tx('kv','readwrite',os=>os.put(clone(p),'profile'))},
@@ -519,8 +528,50 @@ function renderProfile(){
    <div class="wrap sec"><p class="note">ข้อมูลนี้จะถูกเติมให้อัตโนมัติทุกครั้งที่เริ่มงานตรวจใหม่ แก้ไขเฉพาะงานได้ในแท็บข้อมูลของงานนั้น</p>
    <div class="grid">${PROFILE_F.map(f=>fieldHTML(f,p,'P:')).join('')}</div>
    <h2 style="font-size:18px;margin:22px 0 8px">ลายเซ็นวิศวกร</h2><div class="sig" data-act="sign" data-k="P:sig" role="button">${p.sig?`<img src="${esc(p.sig)}" alt="ลายเซ็น">`:'<span>แตะเพื่อเซ็นชื่อ</span>'}</div>
-   <p class="note">ลายเซ็นนี้จะใส่ในรายงานให้อัตโนมัติ เปลี่ยนหรือลบได้ในแต่ละงาน</p></div>`;
+   <p class="note">ลายเซ็นนี้จะใส่ในรายงานให้อัตโนมัติ เปลี่ยนหรือลบได้ในแต่ละงาน</p>
+   <h2 style="font-size:18px;margin:22px 0 4px">เอกสารแนบท้ายรายงาน</h2>
+   <p class="note" style="margin-bottom:8px">เช่น สำเนาใบอนุญาต กว. และใบสำคัญการขึ้นทะเบียนของกรมสวัสดิการฯ แนบครั้งเดียว แอปจะพิมพ์ต่อท้ายรายงานทุกงาน พร้อมข้อความคาดและลายเซ็นรับรองสำเนา (เลือกปิดได้ในแต่ละงาน)</p>
+   <div id="docs">${docsHTML()}</div>
+   <div class="row" style="margin-top:10px"><button class="btn" data-act="docadd" data-nm="ใบอนุญาตประกอบวิชาชีพวิศวกรรมควบคุม (ใบ กว.)" data-use="all">+ แนบใบ กว.</button><button class="btn" data-act="docadd" data-nm="เอกสารกรมสวัสดิการและคุ้มครองแรงงาน" data-use="dlpw">+ แนบเอกสารกรมสวัสดิการฯ</button><button class="btn" data-act="docadd" data-nm="เอกสารแนบ" data-use="all">+ เอกสารอื่น</button></div>
+   <p class="note">รับไฟล์รูปถ่าย รูปสแกน หรือ PDF (ไฟล์ PDF หลายหน้าจะแยกเป็นหน้าละรายการ)</p></div>`;
 }
+/* ====================== attached documents (licence copies) ====================== */
+const DOC_USE={all:'ทุกฟอร์ม',diw:'เฉพาะกรมโรงงานฯ',dlpw:'เฉพาะกรมสวัสดิการฯ'};
+const pDocs=()=>S.profile?.docs||[];
+async function loadDocs(){for(const d of pDocs()){if(urls.has(d.id))continue;const b=await Store.getPhoto(d.id).catch(()=>null);if(b)urls.set(d.id,URL.createObjectURL(b))}}
+function docsHTML(){const D=pDocs();if(!D.length&&!S.docBusy)return'<div class="note">ยังไม่มีเอกสารแนบ</div>';
+  return D.map((d,i)=>`<div class="docrow"><span class="ph">${phSrc(d.id)?`<img src="${esc(phSrc(d.id))}" alt="">`:''}</span><div class="dx"><input data-k="P:docs.${i}.nm" value="${esc(d.nm||'')}" aria-label="ชื่อเอกสาร">
+    <div class="chips" style="margin:6px 0 0">${Object.entries(DOC_USE).map(([k,l])=>`<button class="chip ${(d.use||'all')===k?'on':''}" data-act="docuse" data-i="${i}" data-v="${k}">${l}</button>`).join('')}</div>
+    <div class="row" style="margin-top:6px">${i?`<button class="btn sm" data-act="docup" data-i="${i}">เลื่อนขึ้น</button>`:''}<button class="btn sm danger" data-act="docdel" data-i="${i}">${S.docDel===d.id?'ยืนยันลบ':'ลบ'}</button></div></div></div>`).join('')+(S.docBusy?'<div class="note" style="padding:8px 0">กำลังเพิ่มเอกสาร…</div>':'');}
+function rerenderDocs(){const e=$('#docs');if(e)e.innerHTML=docsHTML()}
+let pdfLib;const loadPdfLib=()=>pdfLib||(pdfLib=loadJS('vendor/pdf.min.js').then(()=>{window.pdfjsLib.GlobalWorkerOptions.workerSrc='vendor/pdf.worker.min.js';return window.pdfjsLib}).catch(e=>{pdfLib=null;throw e}));
+async function docImage(file){   // documents keep more detail than site photos so small print stays readable
+  const url=URL.createObjectURL(file);
+  try{const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url});
+    const s=Math.min(1,2400/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);
+    const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);return[await new Promise(r=>c.toBlob(r,'image/jpeg',.9))]}finally{URL.revokeObjectURL(url)}
+}
+async function docPdf(file){const lib=await loadPdfLib(),pdf=await lib.getDocument({data:await file.arrayBuffer()}).promise,out=[];
+  for(let n=1;n<=Math.min(pdf.numPages,20);n++){const pg=await pdf.getPage(n),v0=pg.getViewport({scale:1}),v=pg.getViewport({scale:Math.min(3,2400/Math.max(v0.width,v0.height))});
+    const c=document.createElement('canvas');c.width=Math.round(v.width);c.height=Math.round(v.height);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);
+    await pg.render({canvasContext:g,viewport:v}).promise;out.push(await new Promise(r=>c.toBlob(r,'image/jpeg',.9)))}
+  return out}
+let docNew=null;
+async function addDocs(files){if(!docNew||!files.length)return;const {nm,use}=docNew;S.docBusy=true;rerenderDocs();
+  for(const f of files){
+    try{const isPdf=f.type==='application/pdf'||/\.pdf$/i.test(f.name),blobs=isPdf?await docPdf(f):await docImage(f);
+      for(let j=0;j<blobs.length;j++){const id='a'+uid();await Store.putPhoto(id,blobs[j]);urls.set(id,URL.createObjectURL(blobs[j]));
+        (S.profile.docs=S.profile.docs||[]).push({id,nm:nm+(blobs.length>1?` หน้า ${j+1}`:''),use})}
+    }catch(e){console.error(e);toast(e?.name==='QuotaExceededError'?'พื้นที่ในเครื่องเต็ม':e?.name==='PasswordException'?'ไฟล์ PDF นี้ติดรหัสผ่าน เปิดไม่ได้':'เปิดไฟล์นี้ไม่ได้ ลองใช้รูปถ่ายหรือ PDF อื่น')}
+  }
+  S.docBusy=false;saveProfileSoon();rerenderDocs()}
+const docsFor=o=>pDocs().filter(d=>(d.use||'all')==='all'||d.use===o.type);
+const attText=o=>o.rep?.attt??`ใช้สำหรับประกอบการตรวจสอบและรับรองระบบไฟฟ้า ${o.info.f_name||''} เท่านั้น`.replace(/\s+/g,' ');
+function docPages(host,o){const r=o.rep||{},I=o.info,sd=pd(o.sum?.sign_date||I.date_to||I.date||''),sig=o.sig?.eng||'';
+  const t=attText(o).trim(),fn=(I.f_name||'').trim(),ci=fn?t.indexOf(fn):-1,cx=ci>0?esc(t.slice(0,ci))+'<br>'+esc(t.slice(ci)):esc(t);   // keep the establishment name whole on its own line
+  return docsFor(o).filter(d=>phSrc(d.id)).map(d=>{const pg=document.createElement('div');pg.className='pg att';
+    pg.innerHTML=`<img class="di" src="${esc(phSrc(d.id))}">${r.attx!==false&&attText(o).trim()?`<div class="cx">${cx}</div>`:''}${r.atts!==false?`<div class="cs">รับรองสำเนาถูกต้อง${sig?`<img src="${esc(sig)}">`:'<div style="height:50px"></div>'}<div>(${esc(((I.eng_title||'')+(I.eng_name||''))||'........................................')})</div>${sd?`<div>${th(sd.d)} ${MON[sd.m-1]} ${th(sd.y+543)}</div>`:''}</div>`:''}`;
+    host.append(pg);return pg})}
 let pT;function saveProfileSoon(){markSave('รอบันทึก…');clearTimeout(pT);pT=setTimeout(async()=>{try{await Store.saveProfile(S.profile);markSave('บันทึกแล้ว ✓')}catch{markSave('บันทึกไม่สำเร็จ')}},700)}
 
 function renderInsp(){
@@ -593,9 +644,11 @@ function sumHTML(){
 }
 function repTabHTML(){
   const o=S.cur,n=allItems(o).reduce((a,x)=>a+(x.r.ph||[]).length,0)+(o.gen||[]).length;
-  const opt=o.rep||{def:true,photos:true},tn=thPoints(o).length,thOn=tn&&opt.thermo!==false;
-  return`<div class="sec"><h2>รายงานและใบรับรอง</h2><p class="note">${esc(TYPES[o.type].name)} ตามด้วย${[opt.def&&'รายการข้อบกพร่อง',opt.photos&&`ภาคผนวกรูปถ่าย (${n} รูป)`,thOn&&`รายงานส่องร้อน (${tn} จุด)`].filter(Boolean).join(' และ')}</p>
-   <div class="chips" style="margin:10px 0"><button class="chip ${opt.def?'on':''}" data-act="ropt" data-v="def">รายการข้อบกพร่องและข้อเสนอแนะ</button><button class="chip ${opt.photos?'on':''}" data-act="ropt" data-v="photos">ภาคผนวกรูปถ่าย</button>${tn?`<button class="chip ${thOn?'on':''}" data-act="ropt" data-v="thermo">รายงานส่องร้อน</button>`:''}</div>
+  const opt=o.rep||{def:true,photos:true},tn=thPoints(o).length,thOn=tn&&opt.thermo!==false,dn=docsFor(o).length,dOn=dn&&opt.att!==false;
+  return`<div class="sec"><h2>รายงานและใบรับรอง</h2><p class="note">${esc(TYPES[o.type].name)} ตามด้วย${[opt.def&&'รายการข้อบกพร่อง',opt.photos&&`ภาคผนวกรูปถ่าย (${n} รูป)`,thOn&&`รายงานส่องร้อน (${tn} จุด)`,dOn&&`เอกสารแนบ (${dn} หน้า)`].filter(Boolean).join(' และ')}</p>
+   <div class="chips" style="margin:10px 0"><button class="chip ${opt.def?'on':''}" data-act="ropt" data-v="def">รายการข้อบกพร่องและข้อเสนอแนะ</button><button class="chip ${opt.photos?'on':''}" data-act="ropt" data-v="photos">ภาคผนวกรูปถ่าย</button>${tn?`<button class="chip ${thOn?'on':''}" data-act="ropt" data-v="thermo">รายงานส่องร้อน</button>`:''}${dn?`<button class="chip ${dOn?'on':''}" data-act="ropt" data-v="att">เอกสารแนบ (ใบ กว. ฯลฯ)</button>`:''}</div>
+   ${dOn?`<div class="card" style="margin:0 0 12px"><b>เอกสารแนบ ${dn} หน้า</b><div class="chips" style="margin:8px 0"><button class="chip ${opt.attx!==false?'on':''}" data-act="ropt" data-v="attx">พิมพ์ข้อความคาด</button><button class="chip ${opt.atts!==false?'on':''}" data-act="ropt" data-v="atts">ลงชื่อรับรองสำเนาถูกต้อง</button></div>
+     ${opt.attx!==false?`<div class="fld"><label for="x_att">ข้อความคาดบนสำเนา</label><input id="x_att" data-k="rep.attt" value="${esc(attText(o))}"></div>`:''}<p class="note" style="margin-top:6px">ปิดทั้งสองอย่างได้ ถ้าต้องการคาดและเซ็นด้วยปากกาหลังพิมพ์ เพิ่มหรือเปลี่ยนเอกสารได้ที่หน้าข้อมูลวิศวกร</p></div>`:!dn?`<p class="note" style="margin:0 0 12px">แนบสำเนาใบ กว. และเอกสารกรมสวัสดิการฯ ท้ายรายงานได้ ที่หน้าแรก › ข้อมูลวิศวกร</p>`:''}
    <div class="row"><button class="btn pri" data-act="pdf" id="pdfb">สร้างและดาวน์โหลด PDF</button>${tn?`<button class="btn" data-act="pdfth">PDF เฉพาะรายงานส่องร้อน</button>`:''}<button class="btn" data-act="share" id="pdfsh" hidden>แชร์ไฟล์ (LINE/อีเมล)</button><span class="note" id="pdfs"></span></div>
    <div class="bar" style="margin-top:10px" hidden id="pdfbar"><i></i></div></div><div class="prev" id="prev"><div class="empty">กำลังจัดหน้า…</div></div>`;
 }
@@ -890,6 +943,7 @@ function buildPages(host,o,only){
   // thermal scan report: its own page style with a running header
   const T=only==='th'||o.rep?.thermo!==false?thermoBlocks(o):[];
   if(T.length){const tp=paginate(host,T,'th',true);tp.forEach((p,j)=>{p.firstChild.innerHTML=`<b>รายงานผลการตรวจสอบด้วยกล้องถ่ายภาพความร้อน</b><span>${esc(o.info.f_name||'')} · หน้า ${j+1}/${tp.length}</span>`});pages.push(...tp)}
+  if(only!=='th'&&o.rep?.att!==false)pages.push(...docPages(host,o));
   return pages;
 }
 function daysBetween(a,b){const x=pd(a),y=pd(b);if(!x)return'';if(!y)return'1';return String(Math.round((Date.UTC(y.y,y.m-1,y.d)-Date.UTC(x.y,x.m-1,x.d))/864e5)+1)}
@@ -971,6 +1025,7 @@ async function addPhotos(files){
     S.upl[path]=S.upl[path].filter(u=>u!==prevURL);rerenderPath(path);
   }
 }
+$('#fDoc').addEventListener('change',e=>{const fs=[...e.target.files];e.target.value='';addDocs(fs)});
 ['fCam','fLib'].forEach(id=>$('#'+id).addEventListener('change',e=>{const fs=[...e.target.files];e.target.value='';addPhotos(fs)}));
 function viewPhoto(path,i){
   const arr=getP(S.cur,path)||[],p=arr[i];if(!p)return;
@@ -1002,7 +1057,9 @@ function trimSig(cv){const ctx=cv.getContext('2d'),{width:w,height:h}=cv,d=ctx.g
 
 /* ====================== events ====================== */
 app.addEventListener('input',e=>{const k=e.target.dataset?.k;if(!k)return;
+  if(k.startsWith('P:docs.')){setP(S.profile,k.slice(2),e.target.value);saveProfileSoon();return}
   if(k.startsWith('P:')){S.profile[k.slice(2)]=e.target.value;saveProfileSoon();return}
+  if(k==='rep.attt'){S.cur.rep=S.cur.rep||{def:true,photos:true};clearTimeout(window.__attT);window.__attT=setTimeout(buildPreview,900)}
   setP(S.cur,k,e.target.value);queueSave();if(k==='info.f_name')refreshTop();
   const tm=/^groups\.(\w+)\.(\d+)\.th\.(\d+)\.(tmax|tref|tamb)$/.exec(k);   // live severity while typing temperatures
   if(tm){const c=thCalc(S.cur.groups[tm[1]][tm[2]].th[tm[3]],S.cur),key=`${tm[1]}-${tm[2]}-${tm[3]}`,x=document.getElementById('thr-'+key);if(x)x.innerHTML=thBadge(c);document.getElementById('thp-'+key)?.style.setProperty('--lc',c.lv!=null?TH_LV[c.lv].c:'var(--line)')}
@@ -1012,7 +1069,11 @@ app.addEventListener('click',async e=>{
   const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,d=b.dataset;
   switch(a){
     case'home':if(S.cur)await flush();S.view='home';S.cur=null;S.del=null;render();scrollTo(0,0);break;
-    case'profile':S.view='profile';render();scrollTo(0,0);break;
+    case'profile':S.view='profile';S.docDel=null;render();scrollTo(0,0);break;
+    case'docadd':docNew={nm:d.nm,use:d.use};$('#fDoc').click();break;
+    case'docuse':pDocs()[+d.i].use=d.v;saveProfileSoon();rerenderDocs();break;
+    case'docup':{const D=pDocs(),i=+d.i;[D[i-1],D[i]]=[D[i],D[i-1]];saveProfileSoon();rerenderDocs();break}
+    case'docdel':{const D=pDocs(),x=D[+d.i];if(!x)break;if(S.docDel!==x.id){S.docDel=x.id;rerenderDocs();break}S.docDel=null;D.splice(+d.i,1);Store.delPhoto(x.id).catch(()=>{});saveProfileSoon();rerenderDocs();break}
     case'new':S.view='new';render();break;
     case'create':{const o=newInsp(d.type);S.cur=o;S.view='insp';S.tab='info';render();scrollTo(0,0);dirty=true;flush();break}
     case'open':{const o=S.list.find(x=>x.id===d.id);if(!o)return;await loadPhotos(o);S.cur=clone(o);dirty=false;S.view='insp';S.tab='info';render();scrollTo(0,0);break}
@@ -1042,7 +1103,7 @@ app.addEventListener('click',async e=>{
       S.cur.sum.comments=defs.map((x,i)=>{const un=unitName(x.g,x.u,x.ui);return`${i+1}. ${x.it.c} ${x.it.l.replace('{n}',uno(x.g,x.u,x.ui))}${un&&!x.it.l.includes('{n}')?' ('+un+')':''} [${ST[x.r.r]}]${x.r.n?' '+x.r.n.replace(/\n/g,' '):''}`}).join('\n');
       if(S.cur.type==='diw'&&!S.cur.sum.general)S.cur.sum.general=defs.some(x=>x.r.r==='fix')?'ระบบไฟฟ้าโดยรวมอยู่ในสภาพใช้งานได้ พบบางรายการต้องแก้ไขตามรายการข้อบกพร่องที่แนบ':'ระบบไฟฟ้าโดยรวมอยู่ในสภาพดี ใช้งานได้อย่างปลอดภัย มีข้อเสนอแนะให้ปรับปรุงบางรายการ';
       queueSave();renderTab();break}
-    case'ropt':{S.cur.rep=S.cur.rep||{def:true,photos:true};S.cur.rep[d.v]=d.v==='thermo'?S.cur.rep.thermo===false:!S.cur.rep[d.v];queueSave();renderTab();break}
+    case'ropt':{S.cur.rep=S.cur.rep||{def:true,photos:true};S.cur.rep[d.v]=['thermo','att','attx','atts'].includes(d.v)?S.cur.rep[d.v]===false:!S.cur.rep[d.v];queueSave();renderTab();break}
     case'pdf':makePdf();break;
     case'pdfth':makePdf('th');break;
     case'aisum':aiSummary();break;
@@ -1072,6 +1133,7 @@ const b64=blob=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.res
 async function backup(){
   try{toast('กำลังเตรียมไฟล์สำรอง…');const list=(await tx('insp','readonly',os=>os.getAll()))||[];const photos={};
     for(const o of list)for(const id of photoIds(o)){const b=await Store.getPhoto(id).catch(()=>null);if(b)photos[id]=await b64(b)}
+    for(const d of pDocs()){const b=await Store.getPhoto(d.id).catch(()=>null);if(b)photos[d.id]=await b64(b)}
     const data={app:'fac-insp',v:1,at:new Date().toISOString(),profile:S.profile,inspections:list,photos};
     saveBlob(new Blob([JSON.stringify(data)],{type:'application/json'}),`inspection-backup-${today()}.json`);toast(`สำรอง ${list.length} งาน ${Object.keys(photos).length} รูป แล้ว`)}
   catch(e){console.error(e);toast('สำรองข้อมูลไม่สำเร็จ')}
@@ -1132,6 +1194,12 @@ const Sync={code:'',meta:{ph:{}},tomb:{},busy:false,st:'',at:0,T:null,
       const lp=S.profile?._u||0;
       if(idx.profile>lp){const p=await(await this.api('profile')).json();if(p&&p._u){S.profile=p;await kvSet('profile',clone(p));n++}}
       else if(lp>idx.profile&&S.profile?.eng_name){const x=await this.api('profile',{method:'PUT',body:JSON.stringify(S.profile),headers:{'content-type':'application/json'}});if(!x.ok)throw x.status}
+      // pages of the attached documents travel with the profile
+      for(const d of pDocs()){if(this.meta.ph[d.id])continue;const b=await Store.getPhoto(d.id).catch(()=>null);
+        if(b){const x=await this.api('photo/'+d.id,{method:'PUT',body:b,headers:{'content-type':'image/jpeg'}});if(!x.ok)throw x.status}
+        else{const x=await this.api('photo/'+d.id);if(!x.ok)continue;await Store.putPhoto(d.id,await x.blob())}
+        this.meta.ph[d.id]=1}
+      await loadDocs();
       await kvSet('sync_meta',this.meta);await kvSet('sync_tomb',this.tomb);
       if(n){S.list=(await tx('insp','readonly',os=>os.getAll()))||[];if(S.view==='home'||S.view==='profile'&&!pT)render()}
       this.set('ok');if(manual)toast(n?`ซิงค์แล้ว รับข้อมูลใหม่ ${n} รายการ`:'ซิงค์แล้ว ข้อมูลตรงกันทุกเครื่อง');
