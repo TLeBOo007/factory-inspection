@@ -1168,7 +1168,7 @@ async function aiSummary(){
       if(!W)o.sum.general=$('#ai_g',m).value;o.sum.comments=$('#ai_c',m).value;
       if(!o.sum.result){o.sum.result=d.result;if(d.result==='fix'&&!o.sum.days)o.sum.days=String(+d.days||30)}
       queueSave();m.remove();if(S.tab==='sum')renderTab();toast('ใส่ข้อความแล้ว แก้ไขต่อได้ในช่องด้านล่าง')});
-  }catch(e){if(e?.name==='AbortError')return;console.error(e);fail('เชื่อมต่อ AI ไม่สำเร็จ ลองใหม่อีกครั้ง')}
+  }catch(e){if(e?.name==='AbortError')return;console.error(e);fail(e instanceof TypeError||e instanceof SyntaxError?'หน้านี้ยังไม่มีส่วนเซิร์ฟเวอร์ของ AI ต้องเปิดแอปจากเว็บ Netlify ที่เชื่อมกับ GitHub แล้ว (ไฟล์ที่เปิดจากเครื่องหรือเว็บที่ลากไฟล์ไปวางจะใช้ AI และซิงค์ไม่ได้)':'AI ตอบกลับผิดพลาด ลองใหม่อีกครั้ง')}
 }
 
 /* ====================== boot ====================== */
