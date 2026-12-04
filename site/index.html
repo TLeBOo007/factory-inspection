@@ -406,13 +406,26 @@ function thCalc(t,o){
   // a reference point (other phase, similar equipment) decides when there is one; otherwise the rise above ambient does
   let lv=r??a;const manual=t.sev!=null&&t.sev!=='';if(manual)lv=+t.sev;
   return{mx,rf,am,dR,dA,lv,manual}}
+// thermal findings are written into the official form itself: the item of that unit gets its tick and a remark line per point.
+// The thermal report pages only present the same results.
+const TH_IT={hv:'1_3',tx:'2_10',msb:'3_4',lvm:'4_1_6',sub:'4_2_4',eq:'5_2'};
+function thApply(o,gk,ui){
+  const u=o.groups[gk]?.[ui],g=TPL[o.type].find(x=>x.k===gk),id=(o.type==='dlpw'?'4_':'2_')+TH_IT[gk],it=g?.items.find(x=>x.id===id);if(!u||!it)return;
+  const ev=(u.th||[]).map((t,i)=>({t,i,c:thCalc(t,o)})).filter(x=>x.c.lv!=null),bad=ev.filter(x=>x.c.lv>=1),worst=Math.max(-1,...ev.map(x=>x.c.lv));
+  u.it=u.it||{};const r=u.it[id]=u.it[id]||{},keep=String(r.n||'').split('\n').filter(l=>l.trim()&&!l.startsWith('ส่องร้อน'));
+  const lines=bad.map(x=>`ส่องร้อน: ${x.t.pt||'จุดที่ '+(x.i+1)} ${d1(x.c.mx)}°C ${TH_LV[x.c.lv].l}`);if(ev.length&&!bad.length)lines.push(`ส่องร้อน ${ev.length} จุด อุณหภูมิปกติ`);
+  r.n=[...keep,...lines].join('\n');
+  const rank={ok:1,imp:2,fix:3},want=worst>=2?'fix':worst===1?'imp':worst===0?'ok':'';
+  if(r.ta||(rank[want]||0)>(rank[r.r]||0)){r.r=want;if(want)r.ta=1;else delete r.ta}
+  if(it.f===TEMP&&ev.length){r.v=r.v||{};r.v.t=worst>=1?'ผิดปกติ':'ปกติ'}
+  if(S.cur===o&&S.tab==='check')rerenderItem(`${gk}|${ui}|${id}`)}
 function thPoints(o){const out=[];TPL[o.type].forEach(g=>{if(o.absent?.[g.k])return;(o.groups[g.k]||[]).forEach((u,ui)=>(u.th||[]).forEach((t,i)=>out.push({g,u,ui,t,i,c:thCalc(t,o),un:unitName(g,u,ui)||g.title})))});return out}
 const d1=v=>v==null?'–':(Math.round(v*10)/10).toFixed(1),tc=v=>v==null?'–':d1(v)+' °C';
 const thBadge=c=>c.lv==null?'<span class="note">กรอกอุณหภูมิเพื่อประเมินระดับ</span>':`<span class="lv" style="background:${TH_LV[c.lv].c};color:${TH_LV[c.lv].f}">${TH_LV[c.lv].l}</span><span>${c.dR!=null?`ΔT เทียบจุดอ้างอิง <b>${d1(c.dR)}</b> °C`:''}${c.dR!=null&&c.dA!=null?' · ':''}${c.dA!=null?`เทียบแวดล้อม <b>${d1(c.dA)}</b> °C`:''}</span>`;
 function thHTML(g,ui){
   const o=S.cur,u=o.groups[g.k][ui],pts=u.th||[],key=`${g.k}-${ui}`;
   const phs=(path,arr)=>`<div class="phs">${(arr||[]).map((p,i)=>`<button class="ph" data-act="viewph" data-path="${path}" data-i="${i}"><img src="${esc(phSrc(p.id))}" alt=""></button>`).join('')}${uplHTML(path)}<button class="addph" data-act="addph" data-path="${path}" data-src="lib">เลือก<br>จากคลัง</button><button class="addph" data-act="addph" data-path="${path}" data-src="cam">📷<br>ถ่ายรูป</button></div>`;
-  return`<div class="thb" id="th-${key}"><div class="thh"><b>ส่องร้อน</b><span class="note">${pts.length?pts.length+' จุดตรวจ':'ยังไม่มีจุดตรวจ'}</span><span style="flex:1"></span><button class="chip" data-act="addth" data-g="${g.k}" data-u="${ui}">+ เพิ่มจุดส่องร้อน</button></div>
+  return`<div class="thb" id="th-${key}"><div class="thh"><b>ส่องร้อน</b><span class="note">${pts.length?pts.length+' จุดตรวจ':'ยังไม่มีจุดตรวจ'}</span><span style="flex:1"></span><button class="chip" data-act="addth" data-g="${g.k}" data-u="${ui}">+ เพิ่มจุดส่องร้อน</button></div>${pts.length?`<p class="note" style="margin:6px 0 0">ผลส่องร้อนจะติ๊กและลงหมายเหตุในข้อ ${g.items.find(x=>x.id.endsWith(TH_IT[g.k]))?.c||''} ของแบบฟอร์มให้อัตโนมัติ</p>`:''}
    ${pts.map((t,i)=>{const c=thCalc(t,o),b=`groups.${g.k}.${ui}.th.${i}.`;return`<div class="thp" id="thp-${key}-${i}" style="--lc:${c.lv!=null?TH_LV[c.lv].c:'var(--line)'}">
      <div class="row" style="flex-wrap:nowrap"><b>${i+1}.</b><input data-k="${b}pt" value="${esc(t.pt)}" placeholder="จุดตรวจ เช่น เมนเบรกเกอร์ เฟส B ขาเข้า">${S.delT===key+'-'+i?`<button class="btn sm danger" data-act="rmthyes" data-g="${g.k}" data-u="${ui}" data-i="${i}">ยืนยันลบ</button>`:`<button class="btn sm ghost" data-act="rmth" data-g="${g.k}" data-u="${ui}" data-i="${i}">ลบ</button>`}</div>
      <div class="vals">${TH_F.map(f=>fieldHTML(f,t,b)).join('')}</div>
@@ -990,7 +1003,9 @@ app.addEventListener('input',e=>{const k=e.target.dataset?.k;if(!k)return;
   if(k.startsWith('P:')){S.profile[k.slice(2)]=e.target.value;saveProfileSoon();return}
   setP(S.cur,k,e.target.value);queueSave();if(k==='info.f_name')refreshTop();
   const tm=/^groups\.(\w+)\.(\d+)\.th\.(\d+)\.(tmax|tref|tamb)$/.exec(k);   // live severity while typing temperatures
-  if(tm){const c=thCalc(S.cur.groups[tm[1]][tm[2]].th[tm[3]],S.cur),key=`${tm[1]}-${tm[2]}-${tm[3]}`,x=document.getElementById('thr-'+key);if(x)x.innerHTML=thBadge(c);document.getElementById('thp-'+key)?.style.setProperty('--lc',c.lv!=null?TH_LV[c.lv].c:'var(--line)')}});
+  if(tm){const c=thCalc(S.cur.groups[tm[1]][tm[2]].th[tm[3]],S.cur),key=`${tm[1]}-${tm[2]}-${tm[3]}`,x=document.getElementById('thr-'+key);if(x)x.innerHTML=thBadge(c);document.getElementById('thp-'+key)?.style.setProperty('--lc',c.lv!=null?TH_LV[c.lv].c:'var(--line)')}
+  const ta=/^groups\.(\w+)\.(\d+)\.th\.\d+\.(tmax|tref|tamb|pt)$/.exec(k);if(ta)thApply(S.cur,ta[1],+ta[2]);
+  if(k==='info.th_amb')Object.entries(S.cur.groups).forEach(([gk,us])=>us.forEach((u,ui)=>{if(u.th?.length)thApply(S.cur,gk,ui)}))});
 app.addEventListener('click',async e=>{
   const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,d=b.dataset;
   switch(a){
@@ -1009,7 +1024,7 @@ app.addEventListener('click',async e=>{
       if(d.multi){v=Array.isArray(v)?[...v]:[];v=v.includes(d.v)?v.filter(x=>x!==d.v):[...v,d.v]}else v=v===d.v?'':d.v;
       setP(obj,path,v);if(isP){saveProfileSoon();renderProfile();break}queueSave();
       const m=/^groups\.(\w+)\.(\d+)\.it\.(\w+)\./.exec(k);if(m&&S.tab==='check')rerenderItem(`${m[1]}|${m[2]}|${m[3]}`);else{const y=scrollY;renderTab();scrollTo(0,y)}break}
-    case'st':{const[gk,ui,id]=d.key.split('|');const u=S.cur.groups[gk][+ui];u.it=u.it||{};const r=u.it[id]=u.it[id]||{};r.r=r.r===d.v?'':d.v;queueSave();rerenderItem(d.key);break}
+    case'st':{const[gk,ui,id]=d.key.split('|');const u=S.cur.groups[gk][+ui];u.it=u.it||{};const r=u.it[id]=u.it[id]||{};r.r=r.r===d.v?'':d.v;delete r.ta;queueSave();rerenderItem(d.key);break}
     case'sub':{const[gk,ui,id]=d.key.split('|');const u=S.cur.groups[gk][+ui];u.it=u.it||{};const r=u.it[id]=u.it[id]||{};r.n=(r.n?r.n.replace(/\s*$/,'')+'\n':'')+'- '+d.v+': ';queueSave();rerenderItem(d.key);const ta=document.querySelector(`#it-${gk}-${ui}-${id} textarea`);if(ta){ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length)}break}
     case'allok':{const g=TPL[S.cur.type].find(x=>x.k===d.g),u=S.cur.groups[d.g][+d.u];u.it=u.it||{};let n=0;g.items.forEach(it=>{if(it.other)return;const r=u.it[it.id]=u.it[it.id]||{};if(!r.r){r.r='ok';n++}});queueSave();const y=scrollY;renderTab();scrollTo(0,y);refreshTop();toast(`ตั้งเป็น “ใช้ได้” ${n} ข้อ`);break}
     case'absent':{S.cur.absent=S.cur.absent||{};S.cur.absent[d.g]=!S.cur.absent[d.g];queueSave();const y=scrollY;renderTab();scrollTo(0,y);refreshTop();break}
@@ -1030,8 +1045,8 @@ app.addEventListener('click',async e=>{
     case'pdfth':makePdf('th');break;
     case'addth':{const u=S.cur.groups[d.g][+d.u];(u.th=u.th||[]).push({id:uid(),pt:'',ir:[],vis:[]});queueSave();rerenderTh(d.g,d.u);break}
     case'rmth':S.delT=`${d.g}-${d.u}-${d.i}`;rerenderTh(d.g,d.u);break;
-    case'rmthyes':{const u=S.cur.groups[d.g][+d.u],t=u.th.splice(+d.i,1)[0];S.delT=null;[...(t.ir||[]),...(t.vis||[])].forEach(p=>Store.delPhoto(p.id).catch(()=>{}));queueSave();rerenderTh(d.g,d.u);break}
-    case'thsev':{setP(S.cur,d.k,d.v);queueSave();const m=/^groups\.(\w+)\.(\d+)\.th\./.exec(d.k);rerenderTh(m[1],m[2]);break}
+    case'rmthyes':{const u=S.cur.groups[d.g][+d.u],t=u.th.splice(+d.i,1)[0];S.delT=null;[...(t.ir||[]),...(t.vis||[])].forEach(p=>Store.delPhoto(p.id).catch(()=>{}));queueSave();rerenderTh(d.g,d.u);thApply(S.cur,d.g,+d.u);break}
+    case'thsev':{setP(S.cur,d.k,d.v);queueSave();const m=/^groups\.(\w+)\.(\d+)\.th\./.exec(d.k);rerenderTh(m[1],m[2]);thApply(S.cur,m[1],+m[2]);break}
     case'syncnew':await Sync.setCode(Sync.gen());Sync.run(true);break;
     case'syncjoin':{const c=Sync.norm($('#syncin').value);if(!c){toast('รหัสต้องยาวอย่างน้อย 12 ตัวอักษร');break}await Sync.setCode(c);Sync.run(true);break}
     case'syncnow':Sync.run(true);break;
