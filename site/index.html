@@ -131,7 +131,7 @@ body::before{content:"";position:fixed;inset:0 0 auto 0;height:env(safe-area-ins
 .code{font:600 18px/1.3 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;user-select:all;overflow-wrap:anywhere}
 /* ---------- thermal scan report pages ---------- */
 /* sizes set by the user: data 12-13pt (16-17.3px), headings 15-16pt (20-21.3px) */
-.pg.th{padding:30px 54px 34px;--fs:16.7px;--ft:16.7px;--fn:16px;line-height:1.3}
+.pg.th{padding:30px 54px 34px;--fs:16.7px;--ft:16.7px;--fn:16px;line-height:1.4}
 .pg.th .pn{display:flex;justify-content:space-between;align-items:flex-end;height:26px;border-bottom:1.5px solid #15171a;font-size:16px;color:#555;margin-bottom:14px;text-align:left;padding-bottom:3px}
 .pg.th .pn b{color:#15171a}
 .pg.th .thT{border-left:10px solid #ffd21f;background:#15171a;color:#fff;padding:10px 18px 11px;margin-bottom:10px}
@@ -153,13 +153,19 @@ body::before{content:"";position:fixed;inset:0 0 auto 0;height:env(safe-area-ins
 .pg.th td{border:1px solid #c9ccd1;padding:1px 6px 2px;vertical-align:middle;font-size:16.7px;line-height:1.2}
 .pg.th tbody tr:nth-child(even) td{background:#f4f5f6}
 .pg.th td.n{text-align:right;white-space:nowrap}
-.pg.th .tpl{display:inline-block;border-radius:4px;padding:0 9px;font-weight:700;font-size:16px;line-height:1.35;white-space:nowrap}
-.pg.th .thC{border:1px solid #c9ccd1;margin-bottom:14px;background:#fff}
-.pg.th .thC .hd{display:flex;align-items:center;gap:12px;background:#f1f2f4;border-bottom:4px solid var(--c);padding:6px 12px}
-.pg.th .thC .no{font-size:21.3px;font-weight:700;line-height:1;color:#15171a;flex:none}
-.pg.th .thC .tt{flex:1;line-height:1.15}
-.pg.th .thC .tt b{display:block;font-size:20px}
-.pg.th .thC .tt span{color:#444;font-size:16.7px}
+.pg.th .tpl{display:inline-block;border-radius:4px;padding:0 9px;font-weight:700;font-size:16px;line-height:1.3;padding:1px 11px 2px;white-space:nowrap}
+.pg.th .thC{border:1px solid #c9ccd1;margin-bottom:16px;background:#fff}
+.pg.th .thC .hd{display:flex;align-items:center;gap:14px;background:#15171a;color:#fff;border-left:8px solid var(--c);padding:6px 14px 9px}
+.pg.th .thC .no{font-size:21.3px;font-weight:700;line-height:1.3;color:#ffd21f;flex:none}
+.pg.th .thC .tt{flex:1}
+.pg.th .thC .tt b{display:block;font-size:20px;line-height:1.45}
+.pg.th .thC .tt span{display:block;color:#d5d8dc;font-size:16.7px;line-height:1.4}
+.pg.th .thC table.dt{margin:8px 12px 0;width:calc(100% - 24px);table-layout:fixed}
+.pg.th .thC table.dt th{background:#eceef1;color:#444;border:1px solid #c9ccd1;font-weight:400;font-size:16px;line-height:1.3;padding:4px 2px 5px;white-space:nowrap}
+.pg.th .thC table.dt td{background:#fff;border:1px solid #c9ccd1;text-align:center;font-weight:700;font-size:17.3px;line-height:1.3;padding:5px 4px 6px}
+.pg.th .thC table.dt td.hi{color:var(--c)}
+.pg.th .thC .an{padding:8px 14px 11px;line-height:1.4}
+.pg.th .thC .an b{display:block;font-size:16px;color:#555;font-weight:700;margin-bottom:1px}
 .pg.th .thC .im2{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 12px 4px}
 .pg.th .thC figure{border:0;padding:0}
 .pg.th .thC figure .im{height:232px;background:#111;display:flex;align-items:center;justify-content:center;overflow:hidden}
@@ -169,12 +175,6 @@ body::before{content:"";position:fixed;inset:0 0 auto 0;height:env(safe-area-ins
 .pg.th .thC .xs{display:flex;gap:8px;padding:2px 12px 4px}
 .pg.th .thC .xs div{height:104px;flex:1;max-width:25%;background:#111;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .pg.th .thC .xs img{max-width:100%;max-height:104px}
-.pg.th .thC .dt{display:grid;grid-template-columns:1fr .9fr 1.3fr .85fr 1.25fr 1.1fr;margin:4px 12px 0;border:1px solid #d9dce0}
-.pg.th .thC .dt div{padding:3px 8px 4px;border-left:1px solid #d9dce0}
-.pg.th .thC .dt div:first-child{border-left:0}
-.pg.th .thC .dt span{display:block;font-size:16px;color:#666;line-height:1.1;white-space:nowrap}
-.pg.th .thC .dt b{font-size:17.3px;line-height:1.15;white-space:nowrap}
-.pg.th .thC .an{padding:6px 12px 9px;line-height:1.25;max-height:92px;overflow:hidden}
 .pg.th .thG{display:flex;justify-content:flex-end;margin-top:14px}
 .pg.th .thG>div{width:290px;text-align:center}
 .pg.th .thG .sgi{height:56px;border-bottom:1px dotted #000;margin-bottom:3px}
@@ -463,8 +463,9 @@ function thermoBlocks(o){
     add(`<div class="thC"><div class="hd" style="--c:${c.lv==null?'#9aa0a6':TH_LV[c.lv].c}"><span class="no">${String(i+1).padStart(2,'0')}</span><div class="tt"><b>${esc(p.un)}</b><span>${esc(t.pt)||'จุดตรวจที่ '+(i+1)}</span></div>${pill(c.lv)}</div>
      ${t.ir?.[0]||t.vis?.[0]?`<div class="im2">${fig(t.ir?.[0],'ไม่มีภาพความร้อน','ภาพความร้อน (Thermal image)')}${fig(t.vis?.[0],'ไม่มีภาพถ่ายจริง','ภาพถ่ายจริง (Visual image)')}</div>`:''}
      ${x.length?`<div class="xs">${x.map(q=>`<div>${im(q)}</div>`).join('')}</div>`:''}
-     <div class="dt"><div><span>อุณหภูมิสูงสุด</span><b>${tc(c.mx)}</b></div><div><span>จุดอ้างอิง</span><b>${tc(c.rf)}</b></div><div><span>ΔT เทียบจุดอ้างอิง</span><b>${tc(c.dR)}</b></div><div><span>แวดล้อม</span><b>${tc(c.am)}</b></div><div><span>ΔT เทียบแวดล้อม</span><b>${tc(c.dA)}</b></div><div><span>โหลดขณะตรวจ</span><b>${esc(t.load)||'–'}</b></div></div>
-     <div class="an"><b>ผลการวิเคราะห์และข้อเสนอแนะ</b> ${t.n?esc(t.n).replace(/\n/g,'<br>'):c.lv==null?'-':TH_LV[c.lv].d+' '+TH_LV[c.lv].rec}</div></div>`)});
+     <table class="dt"><colgroup><col style="width:17%"><col style="width:14%"><col style="width:18%"><col style="width:13%"><col style="width:20%"><col style="width:18%"></colgroup><thead><tr><th>อุณหภูมิสูงสุด</th><th>จุดอ้างอิง</th><th>ΔT เทียบอ้างอิง</th><th>แวดล้อม</th><th>ΔT เทียบแวดล้อม</th><th>โหลดขณะตรวจ</th></tr></thead>
+      <tbody><tr><td>${tc(c.mx)}</td><td>${tc(c.rf)}</td><td class="hi">${tc(c.dR)}</td><td>${tc(c.am)}</td><td class="hi">${tc(c.dA)}</td><td>${esc(t.load)||'–'}</td></tr></tbody></table>
+     <div class="an"><b>ผลการวิเคราะห์และข้อเสนอแนะ</b>${t.n?esc(t.n).replace(/\n/g,'<br>'):c.lv==null?'-':TH_LV[c.lv].d+' '+TH_LV[c.lv].rec}</div></div></div>`)});
   add(`<div class="thG"><div><div class="sgi">${o.sig?.eng?`<img src="${esc(o.sig.eng)}">`:''}</div><div>( ${esc(I.eng_name)||'&nbsp;'.repeat(40)} )</div><div>วิศวกรผู้ตรวจสอบ</div>${I.eng_lic?`<div>เลขทะเบียน ${esc(I.eng_lic)}</div>`:''}<div>วันที่ ${esc(thDate(I.th_date||o.sum.sign_date||I.date))}</div></div></div>`);
   return B;
 }
@@ -1158,7 +1159,7 @@ async function aiSummary(){
     await flush();
     const r=await Sync.api('../ai/summary',{method:'POST',body:JSON.stringify(aiPayload(o)),headers:{'content-type':'application/json'},signal:ac.signal});
     if(!r.ok){fail(r.status===401?'ยังไม่มีข้อมูลของรหัสซิงค์นี้บนเซิร์ฟเวอร์ กด “ซิงค์ตอนนี้” ที่หน้าแรกก่อนแล้วลองใหม่':r.status===503?'เว็บนี้ยังไม่ได้เปิด AI ของ Netlify':r.status===404||r.status===405?'เว็บนี้ยังไม่ได้เชื่อม GitHub กับ Netlify จึงยังใช้ AI ไม่ได้':'เซิร์ฟเวอร์ตอบกลับผิดพลาด ลองใหม่อีกครั้ง');return}
-    const t=await r.text(),ei=t.indexOf('__ERROR__');if(ei>=0){fail('AI ตอบกลับผิดพลาด: '+esc(t.slice(ei+9).trim()||'ไม่ทราบสาเหตุ'));return}const d=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1));
+    const t=(await r.text()).split('__RESET__').pop(),ei=t.indexOf('__ERROR__');if(ei>=0){fail('AI ตอบกลับผิดพลาด: '+esc(t.slice(ei+9).trim()||'ไม่ทราบสาเหตุ'));return}const d=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1));
     $('.mbox',m).innerHTML=`<b>ร่างจาก AI ตรวจทานและแก้ไขได้ก่อนนำไปใช้</b>
      ${W?'':`<div class="fld"><label for="ai_g">สภาพโดยทั่วไปของการติดตั้งอุปกรณ์</label><textarea id="ai_g" rows="4">${esc(d.general)}</textarea></div>`}
      <div class="fld"><label for="ai_c">ความเห็นและข้อเสนอแนะ</label><textarea id="ai_c" rows="10">${esc(d.comments)}</textarea></div>

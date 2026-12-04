@@ -1,6 +1,9 @@
-// Drafts the inspection summary with Claude through Netlify AI Gateway (credentials are injected at runtime).
+// Drafts the inspection summary with an AI model. Works with Claude, OpenAI or Gemini: whichever has a key in the
+// environment (set by the owner, or injected by Netlify AI Gateway). AI_PROVIDER picks which one goes first.
 // The engineer reviews and edits the draft in the app before it is used; nothing is written to a job here.
 import Anthropic from "@anthropic-ai/sdk";
+import OpenAI from "openai";
+import { GoogleGenAI } from "@google/genai";
 import { getStore } from "@netlify/blobs";
 import { prefix } from "../lib/sync-core.mjs";
 
@@ -42,47 +45,93 @@ export default async (req) => {
   const store = getStore({ name: "insp-sync", consistency: "strong" });
   const { blobs } = await store.list({ prefix: `${await prefix(code)}/i/` });
   if (!blobs.length) return json({ error: "code" }, 401);
-  if (!process.env.ANTHROPIC_BASE_URL && !process.env.ANTHROPIC_API_KEY) return json({ error: "noai" }, 503);
-
   const body = await req.text();
   if (body.length > 200000) return json({ error: "size" }, 413);
 
-  const client = new Anthropic();
-  const enc = new TextEncoder();
-  // Structured output is asked for first; if the gateway or model turns the request down, ask again in plain form.
-  const run = (model, strict) =>
-    client.messages.stream({
-      model,
-      max_tokens: 16000,
-      ...(strict ? { output_config: { effort: "medium", format: { type: "json_schema", schema: SCHEMA } } } : {}),
-      system: strict ? SYSTEM : SYSTEM + "\n\nตอบเป็น JSON object เดียวที่มีคีย์ general, comments, result, days เท่านั้น ไม่มีข้อความอื่นนอก JSON",
-      messages: [{ role: "user", content: `ผลการตรวจสอบ (JSON):\n${body}` }],
-    });
-  const first = process.env.AI_MODEL || "claude-opus-5-5";
-  const tries = [[first, true], ["claude-sonnet-5-5", true], [first, false], ["claude-sonnet-5-5", false]];
+  const env = process.env;
+  const JSON_ONLY = "\n\nตอบเป็น JSON object เดียวที่มีคีย์ general, comments, result, days เท่านั้น ไม่มีข้อความอื่นนอก JSON";
+  const user = `ผลการตรวจสอบ (JSON):\n${body}`;
 
-  // Stream the JSON text as it is written so the request never sits silent up to the function time limit.
+  // Each provider is an async generator of text pieces, tried in order until one finishes.
+  const providers = {
+    anthropic: {
+      on: env.ANTHROPIC_API_KEY || env.ANTHROPIC_BASE_URL,
+      async *run() {
+        const client = new Anthropic();
+        const first = env.ANTHROPIC_MODEL || "claude-opus-5-5";
+        // structured output first; a model or option that is turned down is asked again in plain form
+        const tries = [[first, true], ["claude-sonnet-5-5", true], [first, false], ["claude-sonnet-5-5", false]];
+        for (let i = 0; ; i++) {
+          const [model, strict] = tries[i];
+          try {
+            const stream = client.messages.stream({
+              model,
+              max_tokens: 16000,
+              ...(strict ? { output_config: { effort: "medium", format: { type: "json_schema", schema: SCHEMA } } } : {}),
+              system: strict ? SYSTEM : SYSTEM + JSON_ONLY,
+              messages: [{ role: "user", content: user }],
+            });
+            for await (const ev of stream) if (ev.type === "content_block_delta" && ev.delta.type === "text_delta") yield ev.delta.text;
+            const msg = await stream.finalMessage();
+            if (msg.stop_reason === "refusal" || msg.stop_reason === "max_tokens") throw new Error(`stop ${msg.stop_reason}`);
+            return;
+          } catch (e) {
+            const retry = (e instanceof Anthropic.NotFoundError || e instanceof Anthropic.BadRequestError) && i < tries.length - 1;
+            if (!retry) throw e;
+          }
+        }
+      },
+    },
+    openai: {
+      on: env.OPENAI_API_KEY,
+      async *run() {
+        const client = new OpenAI();
+        const stream = await client.responses.create({
+          model: env.OPENAI_MODEL || "gpt-6.2-sol",
+          instructions: SYSTEM + JSON_ONLY,
+          input: user,
+          stream: true,
+        });
+        for await (const ev of stream) if (ev.type === "response.output_text.delta") yield ev.delta;
+      },
+    },
+    gemini: {
+      on: env.GEMINI_API_KEY || env.GOOGLE_API_KEY,
+      async *run() {
+        const client = new GoogleGenAI({});
+        const stream = await client.models.generateContentStream({
+          model: env.GEMINI_MODEL || "gemini-3.6-flash",
+          contents: user,
+          config: { systemInstruction: SYSTEM + JSON_ONLY, responseMimeType: "application/json" },
+        });
+        for await (const chunk of stream) if (chunk.text) yield chunk.text;
+      },
+    },
+  };
+  const pick = (env.AI_PROVIDER || "").toLowerCase();
+  const order = [pick, "anthropic", "openai", "gemini"].filter((n, i, a) => providers[n]?.on && a.indexOf(n) === i);
+  if (!order.length) return json({ error: "noai" }, 503);
+
+  const enc = new TextEncoder();
+  // Text goes out as it is written so the request never sits silent up to the function time limit.
+  // "\n__RESET__" tells the app to drop what came before (a provider failed part-way and the next one starts over).
   const out = new ReadableStream({
     async start(ctrl) {
       ctrl.enqueue(enc.encode(" "));
-      const fail = (why) => ctrl.enqueue(enc.encode(`\n__ERROR__ ${why}`));
-      for (let i = 0; i < tries.length; i++) {
+      const errors = [];
+      let done = false;
+      for (const name of order) {
         try {
-          const stream = run(...tries[i]);
-          stream.on("text", (t) => ctrl.enqueue(enc.encode(t)));
-          const msg = await stream.finalMessage();
-          if (msg.stop_reason === "refusal" || msg.stop_reason === "max_tokens") fail(`stop ${msg.stop_reason}`);
+          for await (const t of providers[name].run()) ctrl.enqueue(enc.encode(t));
+          done = true;
           break;
         } catch (e) {
-          // a model or option the gateway does not serve: try the next form; anything else ends the draft
-          const retry = (e instanceof Anthropic.NotFoundError || e instanceof Anthropic.BadRequestError) && i < tries.length - 1;
-          if (!retry) {
-            console.error(e);
-            fail(`${e instanceof Anthropic.APIError ? e.status : ""} ${String(e?.message || e).slice(0, 300)}`);
-            break;
-          }
+          console.error(name, e);
+          errors.push(`${name}: ${e?.status || ""} ${String(e?.message || e).slice(0, 200)}`);
+          ctrl.enqueue(enc.encode("\n__RESET__"));
         }
       }
+      if (!done) ctrl.enqueue(enc.encode(`\n__ERROR__ ${errors.join(" | ")}`));
       ctrl.close();
     },
   });
