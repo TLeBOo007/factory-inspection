@@ -1092,9 +1092,12 @@ const Sync={code:'',meta:{ph:{}},tomb:{},busy:false,st:'',at:0,T:null,
   MSG:{run:'กำลังซิงค์…',off:'ออฟไลน์อยู่ จะซิงค์เองเมื่อมีสัญญาณ',nofn:'เว็บนี้ยังไม่ได้เปิดระบบซิงค์ ต้องเชื่อม GitHub กับ Netlify ก่อน',err:'ซิงค์ไม่สำเร็จ จะลองใหม่อัตโนมัติ'},
   norm(c){const s=String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');return s.length<12?'':s.match(/.{1,4}/g).join('-')},
   gen(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';return this.norm([...crypto.getRandomValues(new Uint8Array(16))].map(b=>A[b%32]).join(''))},
-  async init(){this.code=(await kvGet('sync_code'))||'';this.meta=(await kvGet('sync_meta'))||{ph:{}};this.tomb=(await kvGet('sync_tomb'))||{};
+  async init(){this.code=(await kvGet('sync_code').catch(()=>''))||'';
+    // second copy in localStorage: some phones drop the IndexedDB value when the app is closed, so restore the code from there
+    if(!this.code){const c=this.norm(LS.get('sync_code',''));if(c){this.code=c;kvSet('sync_code',c).catch(()=>{})}}else LS.set('sync_code',this.code);
+    this.meta=(await kvGet('sync_meta'))||{ph:{}};this.tomb=(await kvGet('sync_tomb'))||{};
     const m=/[#&]sync=([\w-]{12,80})/.exec(location.hash);if(m){history.replaceState(null,'',location.pathname);const c=this.norm(m[1]);if(c&&c!==this.code)await this.setCode(c)}},
-  async setCode(c){this.code=c;this.meta={ph:{}};this.st='';await kvSet('sync_code',c);await kvSet('sync_meta',this.meta);if(S.view==='home')render()},
+  async setCode(c){this.code=c;this.meta={ph:{}};this.st='';LS.set('sync_code',c);await kvSet('sync_code',c);await kvSet('sync_meta',this.meta);if(S.view==='home')render()},
   text(){return this.st==='ok'?`ซิงค์ล่าสุด ${new Date(this.at).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})} น.`:this.MSG[this.st]||'ยังไม่ได้ซิงค์'},
   set(st){this.st=st;if(st==='ok')this.at=Date.now();const e=$('#syncst');if(e)e.textContent=this.text()},
   api(path,opt={}){return fetch('/api/sync/'+path,{cache:'no-store',...opt,headers:{'x-sync-code':this.code,...(opt.headers||{})}})},
