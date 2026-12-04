@@ -877,13 +877,13 @@ function wrapTo(text,widths,fs){
   return lines;
 }
 function formPages(o){
-  const I=o.info,T=o.type,W=T==='dlpw',out=[],TF=W?16:15.5;   // fill-in text sizes match the printed text of each form
+  const I=o.info,T=o.type,W=T==='dlpw',out=[],TF=15.5;   // fill-in text is the same size on both forms (user request)
   const photos=photoIndex(o);let pn=0;const pref=new Map();photos.forEach(p=>{pn++;const k=p.gen?'gen':`${p.g.k}|${p.ui}|${p.it.id}`;if(!pref.has(k))pref.set(k,[]);pref.get(k).push(pn)});
   const engFull=(I.eng_title&&W?I.eng_title:'')+(I.eng_name||''),sd=o.sum.sign_date||I.date_to||I.date,res=o.sum.result,G={};TPL[T].forEach(g=>G[g.k]=g);
   const page=n=>{const m=FMAP[T][n],P={n,m,h:[]};out.push(P);
-    P.t=(i,v,fs=W?16:15,al='center')=>{if(v==null||v==='')return;const r=m.r[i];P.h.push(`<div class="ft" style="left:${r[0]}px;width:${(r[1]-r[0]).toFixed(1)}px;top:${r[2]-1.5}px;font-size:${fs}px;text-align:${al}">${esc(v)}</div>`)};
+    P.t=(i,v,fs=15,al='center')=>{if(v==null||v==='')return;const r=m.r[i];P.h.push(`<div class="ft" style="left:${r[0]}px;width:${(r[1]-r[0]).toFixed(1)}px;top:${r[2]-1.5}px;font-size:${fs}px;text-align:${al}">${esc(v)}</div>`)};
     P.c=(i,on=true)=>{if(on){const b=m.b[i];P.h.push(`<span class="fx" style="left:${b[0]}px;top:${b[1]}px"></span>`)}};
-    P.lines=(idx,text,fs=W?16:15)=>{wrapTo(text,idx.map(i=>m.r[i][1]-m.r[i][0]-6),fs).slice(0,idx.length).forEach((l,k)=>P.t(idx[k],l,fs,'left'))};
+    P.lines=(idx,text,fs=15)=>{wrapTo(text,idx.map(i=>m.r[i][1]-m.r[i][0]-6),fs).slice(0,idx.length).forEach((l,k)=>P.t(idx[k],l,fs,'left'))};
     P.sig=(i,k)=>{if(o.sig?.[k]){const r=m.r[i];P.h.push(`<div class="fsg" style="left:${r[0]}px;width:${(r[1]-r[0]).toFixed(1)}px;top:${r[2]-44}px"><img src="${esc(o.sig[k])}"></div>`)}};
     return P};
   // one checklist group on one page: tick, comment, and the item's fill-in fields
