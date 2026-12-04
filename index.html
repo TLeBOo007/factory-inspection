@@ -163,6 +163,12 @@ body::before{content:"";position:fixed;inset:0 0 auto 0;height:env(safe-area-ins
 .pg .tl{border-bottom:1px dotted #000;min-height:1.28em;padding:0 4px}
 .pg .sg{display:flex;flex-direction:column;gap:2px}.pg .sg .c{text-align:center;white-space:nowrap}
 .pg .nt{display:flex;gap:10px;font-size:var(--fn);line-height:1.3}.pg .nt>div{padding-left:18px}.pg .nt>span{flex:none}.pg .hg{padding-left:18px;text-indent:-18px}
+.pg.fp{padding:0;position:relative;display:block;font-size:20px;line-height:1;overflow:hidden}
+.pg.fp .bg{position:absolute;left:0;top:0;width:794px;height:1123px}
+.pg.fp .ft{position:absolute;white-space:nowrap;line-height:1;transform:translateY(calc(var(--k) * -1em))}
+.pg.fp .fx{position:absolute;width:0;height:0}.pg.fp .fx::after{content:"";position:absolute;left:-3px;top:-9px;width:5px;height:11px;border:solid #000;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.pg.fp .fnt{position:absolute;font-size:14.5px;line-height:1.12;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere}
+.pg.fp .fsg{position:absolute;height:46px;display:flex;align-items:flex-end;justify-content:center}.pg.fp .fsg img{max-height:46px;max-width:100%}
 .pg .sigpage{padding-left:90px}.pg .sl{margin-bottom:16px}.pg .sl .c{padding-left:60px}
 .pg .sl .sgi{justify-content:flex-start;padding-left:200px;height:44px;margin-bottom:-16px}
 .pg .sg .sgi{margin-bottom:-14px}
@@ -619,6 +625,7 @@ function blocks(o){
      ${sl('ลงชื่อ','owner',true,I.owner_sign||I.f_owner,'นายจ้างของสถานประกอบกิจการ/ผู้กระทำการแทน')}</div>`);
   }
   const opt=o.rep||{def:true,photos:true};
+  B.push({mark:1});
   const defs=allItems(o).filter(x=>x.r.r==='imp'||x.r.r==='fix');
   if(opt.def){
     B.push({brk:1});
@@ -641,9 +648,110 @@ function blocks(o){
   }
   return B;
 }
+/* ====================== official form pages (original PDF pages as background, data printed on top) ====================== */
+const FMAP={"diw":{"3":{"r":[[207.0,459.5,213.1],[473.5,535.0,213.1],[578.5,712.5,213.1],[175.9,317.6,239.8],[342.8,383.9,239.8],[434.4,563.4,239.8],[587.7,713.7,239.8],[173.0,317.6,269.0],[376.9,525.7,269.0],[561.9,714.5,269.0],[154.9,296.9,297.0],[619.2,676.9,297.0],[518.1,714.5,323.6],[162.3,308.2,352.8],[345.3,487.4,352.8],[405.9,714.5,419.5],[252.0,714.1,447.4],[191.4,713.6,475.2],[219.4,713.6,501.9],[166.5,260.5,529.9],[286.0,327.2,529.9],[377.7,535.1,529.9],[559.4,713.5,529.9],[173.0,327.1,559.1],[386.4,535.1,559.1],[571.3,713.3,559.1],[154.9,327.2,587.2],[370.7,431.1,587.2],[459.1,601.2,587.2],[621.3,714.5,587.2],[138.5,355.5,716.8],[486.7,704.8,716.8],[139.4,355.5,747.3],[488.3,705.3,747.3],[161.5,213.7,800.6],[219.0,264.5,800.6],[269.8,315.9,800.6],[520.7,566.7,800.6],[573.1,619.2,800.6],[625.6,675.6,800.6]],"b":[]},"4":{"r":[[271.7,401.4,175.1],[430.0,556.1,175.1],[579.3,692.1,175.1],[279.7,345.7,204.6],[395.6,500.1,204.6],[528.7,605.3,204.6],[628.0,689.6,204.6],[234.9,708.9,234.0],[175.9,300.6,294.2],[414.7,540.7,294.2],[175.9,300.6,353.2],[414.7,540.7,353.2],[440.0,666.1,381.2],[141.1,406.4,440.2],[453.9,708.0,440.2],[141.1,406.4,469.6],[453.9,708.0,469.6],[201.9,708.1,588.8],[193.4,707.6,824.4]],"b":[[141.7,523.8],[141.7,553.3],[141.7,641.6],[258.0,641.6],[141.7,730.0],[141.7,759.5],[141.7,788.8],[141.7,818.3]]},"5":{"r":[[185.1,420.8,231.8],[185.1,420.8,256.0],[185.1,420.8,304.2],[185.1,420.8,328.3],[210.7,226.8,352.4],[185.1,420.8,376.5],[185.1,420.8,400.7],[185.1,420.8,448.8],[185.1,420.8,473.0],[224.5,422.4,795.2],[185.1,420.8,819.2],[185.1,420.7,843.4],[145.1,421.5,919.0],[145.1,421.4,943.3],[145.1,421.4,967.3],[145.1,421.4,991.4],[145.1,421.4,1015.6],[145.1,421.4,1039.7]],"b":[],"c":[52.6,137.5,430.3,468.0,543.7,609.7,732.5],"i":{"2_1_1":[160.2,647.2],"2_1_2":[647.2,872.9],"2_1_3":[872.9,1069.2]}},"6":{"r":[[295.2,359.9,150.6],[245.4,300.2,174.7],[364.7,443.8,174.7],[337.9,441.5,198.9],[308.6,449.0,249.8],[262.1,414.2,345.2],[235.0,449.9,404.0],[273.8,376.1,432.2],[372.5,418.8,645.0],[171.8,448.4,1008.6],[171.8,448.4,1032.8]],"b":[[257.8,221.0],[330.0,221.0],[257.0,245.0],[217.4,298.9],[318.9,298.9],[217.4,320.0],[318.7,320.0],[217.4,341.2]],"c":[79.0,164.3,457.1,494.9,570.5,636.5,759.4],"i":{"2_2_1":[128.6,259.2],"2_2_2":[259.2,353.9],"2_2_3":[353.9,441.6],"2_2_4":[441.6,473.1],"2_2_5":[473.1,504.5],"2_2_6":[504.5,535.9],"2_2_7":[535.9,567.4],"2_2_8":[567.4,598.9],"2_2_9":[598.9,706.7],"2_2_10":[706.7,834.6],"2_2_11":[834.6,962.5],"2_2_12":[962.5,1062.3]}},"7":{"r":[[283.2,342.0,150.6],[335.2,393.9,174.7],[275.2,447.9,247.0],[237.6,448.8,519.1],[229.8,291.3,545.8],[354.3,439.8,545.8],[304.2,396.5,572.6],[303.2,396.8,599.4],[248.0,326.4,735.3],[358.4,423.2,735.3],[378.7,423.4,791.5],[171.8,448.2,942.9],[171.8,448.2,967.0],[171.8,448.3,991.0],[171.8,447.9,1015.3],[171.8,447.9,1039.3]],"b":[[223.3,194.2],[223.3,218.2],[223.3,242.4],[218.7,862.5],[340.4,862.5]],"c":[79.0,164.3,457.1,494.9,570.5,636.5,759.4],"i":{"2_3_1":[128.6,472.2],"2_3_2":[472.2,628.9],"2_3_3":[628.9,821.0],"2_3_4":[821.0,896.7],"2_3_5":[896.7,1068.9]}},"8":{"r":[[303.3,351.2,228.4],[383.2,420.8,228.4],[303.3,351.2,281.8],[383.2,420.8,281.8],[331.9,449.2,378.3],[339.6,449.1,426.6],[305.6,449.5,450.7],[305.6,449.5,474.8],[171.8,448.2,942.2],[171.8,448.2,966.4],[171.8,448.3,990.5],[171.8,447.9,1014.5],[171.8,448.2,1038.7]],"b":[[287.3,301.3],[288.0,325.5],[288.0,349.5],[288.0,397.7],[288.0,421.9],[278.6,859.1],[386.4,859.1]],"c":[79.0,164.3,457.1,494.9,570.5,636.5,759.4],"i":{"2_4_1_1":[128.6,504.3],"2_4_1_2":[504.3,628.2],"2_4_1_3":[628.2,682.4],"2_4_1_4":[682.4,736.7],"2_4_1_5":[736.7,815.0],"2_4_1_6":[815.0,896.1],"2_4_1_7":[896.1,1050.5]}},"9":{"r":[[267.8,413.0,150.6],[343.7,447.5,177.4],[323.1,447.4,201.5],[298.5,448.7,590.1],[284.9,319.2,616.9],[382.0,443.5,616.9],[359.3,441.2,643.6],[358.3,440.4,670.4],[303.2,347.5,755.4],[379.6,424.0,755.4],[171.7,448.2,893.3],[171.7,447.6,917.4],[171.7,448.2,941.6],[171.7,447.9,965.7],[171.7,447.6,989.8]],"b":[[278.4,245.0],[278.4,269.2],[278.4,293.3],[278.4,833.1],[386.3,833.1]],"c":[79.1,164.2,457.0,494.9,570.3,636.5,759.4],"i":{"2_4_2_1":[128.6,542.9],"2_4_2_2":[542.9,679.7],"2_4_2_3":[679.7,791.6],"2_4_2_4":[791.6,847.1],"2_4_2_5":[847.1,1019.3]}},"10":{"r":[[265.6,448.8,150.6],[171.7,448.2,261.8],[171.7,447.6,285.8],[171.7,448.0,310.0],[171.7,448.0,334.1],[199.4,729.2,506.9],[303.7,729.2,529.5],[67.9,729.2,555.0],[67.9,729.2,579.2],[67.9,729.2,603.3],[67.9,729.2,627.3],[435.0,548.1,730.5],[122.7,352.7,816.0],[477.9,720.0,816.0],[129.5,343.2,848.2],[484.8,702.4,848.2],[117.4,351.5,904.5],[472.4,721.3,904.5]],"b":[[105.6,677.6],[105.6,725.9]],"c":[79.1,164.2,457.0,494.9,570.3,636.5,759.4],"i":{"2_5_1":[128.6,185.4],"2_5_2":[185.4,215.5],"2_5_3":[215.5,360.7]}}},"dlpw":{"1":{"r":[[272.4,718.5,152.2],[237.2,412.0,180.2],[508.5,717.9,180.2],[279.6,718.5,208.1],[297.7,376.4,236.1],[411.9,538.9,236.1],[574.1,718.1,236.1],[185.7,410.4,264.1],[484.4,716.9,264.1],[156.9,412.2,292.0],[469.6,717.3,292.0],[263.3,357.5,320.0],[187.1,357.2,348.0],[406.0,565.5,348.0],[616.2,690.1,348.0],[283.4,718.5,411.9],[221.4,718.5,439.9],[458.6,717.9,467.9],[172.6,301.2,495.7],[335.5,482.3,495.7],[516.9,718.5,495.7],[184.3,412.2,523.7],[483.1,718.5,523.7],[156.2,411.6,551.7],[516.5,718.1,551.7],[156.7,718.5,579.6],[184.7,340.3,674.0],[381.6,497.3,674.0],[580.0,718.5,674.0],[295.4,718.5,701.9],[185.8,452.8,785.8],[535.5,718.0,785.8],[331.3,717.3,813.8],[189.5,336.7,841.8],[515.5,717.2,897.7],[185.8,378.3,925.7],[419.4,538.9,925.7],[622.5,716.5,925.7],[304.6,717.6,953.4]],"b":[[144.6,636.1],[145.4,748.0]]},"2":{"r":[[364.0,472.8,140.7],[510.9,580.5,140.7],[611.7,690.1,140.7],[290.5,349.9,168.7],[408.0,471.4,168.7],[510.9,580.5,168.7],[611.7,690.1,168.7],[249.2,689.1,196.7],[457.9,585.2,224.6],[275.8,412.2,252.6],[482.7,680.5,252.6],[434.4,538.9,280.6],[609.6,680.5,280.6],[160.2,396.4,336.4],[453.5,716.5,336.4],[160.2,396.4,364.4],[453.5,716.5,364.4],[290.8,680.8,420.3],[179.8,415.1,609.8],[179.8,415.2,636.4],[179.7,415.1,689.3],[179.7,415.2,716.0],[179.7,415.0,769.1],[179.7,415.2,795.6]],"b":[[152.7,410.4],[203.4,410.4]],"c":[28.0,122.6,422.3,467.1,557.5,633.2,765.4],"i":{"4_1_1":[530.7,990.9]}},"3":{"r":[[214.3,415.0,272.9],[170.1,412.4,299.4],[170.1,412.4,326.0],[170.1,412.4,352.7],[170.1,412.4,379.2],[170.2,412.4,467.5],[170.2,412.4,494.1],[170.2,412.4,520.7],[170.2,412.4,547.3],[170.2,412.4,573.8],[258.0,412.6,635.6],[206.9,256.0,662.1],[332.0,391.6,662.1],[299.3,391.5,688.8],[276.0,412.8,741.9],[233.6,412.6,883.3],[201.0,411.8,971.6],[239.8,397.7,998.1]],"b":[[222.5,709.1],[282.2,708.9],[222.4,733.7],[181.9,823.1],[299.3,823.2],[181.8,849.8],[299.4,849.9],[181.8,877.0]],"c":[28.0,122.6,422.3,467.1,557.5,633.2,765.4],"i":{"4_1_2":[140.7,415.1],"4_1_3":[415.1,609.7],"4_2_1":[609.7,777.6],"4_2_2":[777.6,919.0],"4_2_3":[919.0,1034.0]}},"4":{"r":[[204.9,268.1,472.3],[300.1,370.3,472.3],[181.1,409.5,875.5],[181.1,409.5,901.9],[181.1,409.5,928.5],[181.1,405.9,955.0],[181.1,409.5,981.7],[181.1,409.5,1008.2]],"b":[],"c":[28.0,122.6,422.3,467.1,557.5,633.2,765.4],"i":{"4_2_4":[140.7,185.9],"4_2_5":[185.9,231.2],"4_2_6":[231.2,276.2],"4_2_7":[276.2,321.6],"4_2_8":[321.6,366.7],"4_2_9":[366.7,521.5],"4_2_10":[521.5,676.3],"4_2_11":[676.3,831.0],"4_2_12":[831.0,1044.1]}},"5":{"r":[[246.4,411.4,166.7],[280.2,415.5,193.4],[233.6,409.1,272.9],[200.2,411.0,557.1],[186.6,258.2,583.7],[325.9,396.0,583.7],[261.0,394.1,610.4],[260.4,393.5,636.9],[209.8,269.4,761.8],[310.8,374.0,761.8],[170.2,412.4,931.7],[170.2,412.4,958.2],[170.2,412.4,984.9],[170.2,412.4,1011.4]],"b":[[181.5,210.2],[181.4,237.3],[181.5,264.0],[182.7,853.1],[271.0,852.9]],"c":[28.0,122.6,422.3,467.1,557.5,633.2,765.4],"i":{"4_3_1":[140.7,504.7],"4_3_2":[504.7,656.1],"4_3_3":[656.1,807.5],"4_3_4":[807.5,879.3],"4_3_5":[879.3,1047.3]}},"6":{"r":[[273.8,414.3,219.8],[231.2,375.1,246.4],[292.2,411.6,272.9],[231.2,375.1,299.4],[251.8,409.8,432.3],[255.8,410.3,485.4],[185.0,409.8,882.7],[185.0,409.8,909.3],[185.0,409.8,935.8],[185.0,409.8,962.5],[185.0,409.8,989.0],[185.0,409.8,1015.6]],"b":[[205.7,346.7],[205.8,371.9],[205.7,398.5],[205.8,452.2],[205.8,478.2],[195.9,787.4],[284.2,787.2]],"c":[28.0,122.6,422.3,467.1,557.5,633.2,765.4],"i":{"4_4_1_1":[140.7,521.3],"4_4_1_2":[521.3,636.2],"4_4_1_3":[636.2,671.5],"4_4_1_4":[671.5,706.7],"4_4_1_5":[706.7,741.9],"4_4_1_6":[741.9,830.2],"4_4_1_7":[830.2,1051.5]}},"7":{"r":[[230.9,413.5,166.7],[305.6,410.8,193.4],[280.0,409.9,219.8],[246.4,411.4,326.0],[215.1,408.7,563.3],[201.5,262.9,589.8],[330.5,392.7,589.8],[275.7,395.3,616.4],[275.3,394.5,642.9],[265.3,308.4,714.7],[346.4,380.3,714.7],[170.1,412.4,884.9],[170.1,412.4,911.4],[170.1,412.4,938.0],[167.3,409.5,964.5]],"b":[[194.9,266.0],[195.0,292.1],[195.0,318.1],[195.9,806.0],[284.2,805.9]],"c":[28.0,122.6,422.3,467.1,557.5,633.2,765.4],"i":{"4_4_2_1":[140.7,510.7],"4_4_2_2":[510.7,662.1],"4_4_2_3":[662.1,760.4],"4_4_2_4":[760.4,832.3],"4_4_2_5":[832.3,983.7]}},"8":{"r":[[228.8,408.6,167.9],[170.2,408.6,318.3],[170.2,408.6,344.7],[170.2,408.6,371.2],[170.2,408.6,397.7],[466.8,526.5,630.1],[113.5,718.5,712.5],[113.5,718.5,740.5],[113.5,718.5,768.6],[113.5,718.5,796.4],[113.5,718.5,824.4],[113.5,718.5,852.5],[113.5,718.5,880.3],[113.5,718.5,908.3],[113.5,718.5,936.4],[113.5,718.5,964.2],[113.5,718.5,992.2],[113.5,718.5,1020.3],[113.5,718.5,1048.1]],"b":[[144.1,564.6],[143.3,620.8]],"c":[28.0,122.6,415.6,462.8,557.5,633.2,765.4],"i":{"4_5_1":[141.9,230.4],"4_5_2":[230.4,265.6],"4_5_3":[265.6,433.6]}},"9":{"r":[[330.3,538.9,305.0],[578.4,718.5,305.0],[335.1,538.9,333.1],[330.3,538.9,445.0],[578.4,718.5,445.0],[335.1,538.9,472.8],[330.5,538.9,556.7],[578.4,718.5,556.7],[335.1,538.9,584.8],[330.4,538.9,724.4],[578.4,718.5,724.4],[335.1,538.9,752.4]],"b":[]}}};
+const FCFG={diw:{
+  tx:{no:[6,0],f:{'2_2_1':{kva:1,v:2,z:3,type:{'Oil':0,'Dry':1,'อื่น ๆ':2}},'2_2_2':{inst:{'นั่งร้าน':3,'แบบแขวน':4,'ลานหม้อแปลง':5,'ในห้องหม้อแปลง':6,'อื่น ๆ':7}},'2_2_3':{kind:6,a:7},'2_2_9':{ohm:8}}},
+  msb:{no:[7,0],f:{'2_3_1':{from:1,inst:{'ติดตั้งภายนอกอาคาร':0,'ติดตั้งภายในอาคาร':1,'อื่น ๆ':2}},'2_3_2':{kind:3,ic:4,v:5,at:6,af:7},'2_3_3':{kind:8,mm2:9,ohm:10},'2_3_4':{t:{'ปกติ':3,'ผิดปกติ':4}}}},
+  lvm:{f:{'2_4_1_1':{ph_kind:0,ph_mm2:1,n_kind:2,n_mm2:3,tray:4,run:{'ท่อร้อยสาย (Conduit)':0,'รางเดินสาย (Wire Way)':1,'รางเคเบิล (Cable Tray)':2,'ลูกถ้วยราวยึดสาย (Rack)':3,'อื่น ๆ':4}},'2_4_1_6':{t:{'ปกติ':5,'ผิดปกติ':6}}}},
+  sub:{no:[9,0],uf:{loc:[9,1],from:[9,2]},f:{'2_4_2_1':{inst:{'ติดตั้งภายนอกอาคาร':0,'ติดตั้งภายในอาคาร':1,'อื่น ๆ':2}},'2_4_2_2':{kind:3,ic:4,v:5,at:6,af:7},'2_4_2_3':{kind:8,mm2:9},'2_4_2_4':{t:{'ปกติ':3,'ผิดปกติ':4}}}},
+  eq:{name:[10,0]},hv:{}},
+ dlpw:{
+  tx:{no:[3,10],f:{'4_2_1':{kva:11,v:12,z:13,type:{'Oil':0,'Dry':1,'อื่น ๆ':2}},'4_2_2':{inst:{'นั่งร้าน':3,'แบบแขวน':4,'ลานหม้อแปลง':5,'ในห้องหม้อแปลง':6,'อื่น ๆ':7}},'4_2_3':{kind:16,a:17},'4_2_9':{kind:0,mm2:1}}},
+  msb:{no:[5,0],f:{'4_3_1':{from:1,inst:{'ติดตั้งภายนอกอาคาร':0,'ติดตั้งภายในอาคาร':1,'อื่น ๆ':2}},'4_3_2':{kind:3,ic:4,v:5,at:6,af:7},'4_3_3':{kind:8,mm2:9},'4_3_4':{t:{'ปกติ':3,'ผิดปกติ':4}}}},
+  lvm:{f:{'4_4_1_1':{ph_kind:0,ph_mm2:1,n_kind:2,n_mm2:3,tray:4,run:{'ท่อร้อยสาย (Conduit)':0,'รางเดินสาย (Wire Way)':1,'รางเคเบิล (Cable Tray)':2,'ลูกถ้วยราวยึดสาย (Rack)':3,'อื่น ๆ':4}},'4_4_1_6':{t:{'ปกติ':5,'ผิดปกติ':6}}}},
+  sub:{no:[7,0],uf:{loc:[7,1],from:[7,2]},f:{'4_4_2_1':{inst:{'ติดตั้งภายนอกอาคาร':0,'ติดตั้งภายในอาคาร':1,'อื่น ๆ':2}},'4_4_2_2':{kind:4,ic:5,v:6,at:7,af:8},'4_4_2_3':{kind:9,mm2:10},'4_4_2_4':{t:{'ปกติ':3,'ผิดปกติ':4}}}},
+  eq:{name:[8,0]},hv:{}}};
+let _mctx;const textW=(t,fs,b)=>{_mctx=_mctx||document.createElement('canvas').getContext('2d');_mctx.font=`${b?'700 ':''}${fs}px "TH Sarabun New"`;return _mctx.measureText(t).width};
+// break text into lines that fit the given widths (one width per dotted line of the form)
+function wrapTo(text,widths,fs){
+  const seg=window.Intl&&Intl.Segmenter?t=>[...new Intl.Segmenter('th',{granularity:'word'}).segment(t)].map(x=>x.segment):t=>t.split(/(\s+)/);
+  const lines=[];let cur='';
+  for(const para of String(text||'').split('\n')){
+    for(const w of seg(para)){const wd=widths[Math.min(lines.length,widths.length-1)];
+      if(cur&&textW(cur+w,fs)>wd){lines.push(cur.trim());cur=w.trimStart()}else cur+=w}
+    if(cur.trim())lines.push(cur.trim());cur=''}
+  return lines;
+}
+function formPages(o){
+  const I=o.info,T=o.type,W=T==='dlpw',out=[];
+  const photos=photoIndex(o);let pn=0;const pref=new Map();photos.forEach(p=>{pn++;const k=p.gen?'gen':`${p.g.k}|${p.ui}|${p.it.id}`;if(!pref.has(k))pref.set(k,[]);pref.get(k).push(pn)});
+  const engFull=(I.eng_title&&W?I.eng_title:'')+(I.eng_name||''),sd=o.sum.sign_date||I.date_to||I.date,res=o.sum.result,G={};TPL[T].forEach(g=>G[g.k]=g);
+  const page=n=>{const m=FMAP[T][n],P={n,m,h:[]};out.push(P);
+    P.t=(i,v,fs=17,al='center')=>{if(v==null||v==='')return;const r=m.r[i];P.h.push(`<div class="ft" style="left:${r[0]}px;width:${(r[1]-r[0]).toFixed(1)}px;top:${r[2]-2}px;font-size:${fs}px;text-align:${al}">${esc(v)}</div>`)};
+    P.c=(i,on=true)=>{if(on){const b=m.b[i];P.h.push(`<span class="fx" style="left:${b[0]}px;top:${b[1]}px"></span>`)}};
+    P.lines=(idx,text,fs=16.5)=>{wrapTo(text,idx.map(i=>m.r[i][1]-m.r[i][0]-6),fs).slice(0,idx.length).forEach((l,k)=>P.t(idx[k],l,fs,'left'))};
+    P.sig=(i,k)=>{if(o.sig?.[k]){const r=m.r[i];P.h.push(`<div class="fsg" style="left:${r[0]}px;width:${(r[1]-r[0]).toFixed(1)}px;top:${r[2]-44}px"><img src="${esc(o.sig[k])}"></div>`)}};
+    return P};
+  // one checklist group on one page: tick, comment, and the item's fill-in fields
+  const items=(P,g,u,ui)=>{const cfg=FCFG[T][g.k]||{},c=P.m.c;let first=true;
+    if(u){[['no',uno(g,u,ui)],['name',u.n]].forEach(([k,v])=>{if(cfg[k]&&cfg[k][0]===P.n)P.t(cfg[k][1],v,15.5)});
+      Object.entries(cfg.uf||{}).forEach(([k,v])=>{if(v[0]===P.n)P.t(v[1],u[k],15.5)})}
+    g.items.forEach(it=>{const rg=P.m.i?.[it.id];if(!rg)return;const r=u?.it?.[it.id]||{};
+      const col={ok:2,imp:3,fix:4}[r.r];if(col)P.h.push(`<span class="fx" style="left:${(c[col]+c[col+1])/2}px;top:${(rg[0]+rg[1])/2}px"></span>`);
+      const refs=pref.get(`${g.k}|${ui}|${it.id}`);
+      let note=(r.r==='na'?'ไม่มี/ไม่เกี่ยวข้อง ':'')+(r.n||'');if(!u&&first&&o.absent?.[g.k])note=W?'ไม่มีในสถานประกอบกิจการนี้':'ไม่มีในโรงงานนี้';first=false;
+      if(refs)note+=(note?'\n':'')+`(ภาพที่ ${refs.map(th).join(', ')})`;
+      if(note)P.h.push(`<div class="fnt" style="left:${c[5]+2}px;top:${rg[0]+2}px;width:${(c[6]-c[5]-4).toFixed(1)}px;height:${(rg[1]-rg[0]-4).toFixed(1)}px">${esc(note)}</div>`);
+      Object.entries(cfg.f?.[it.id]||{}).forEach(([k,mp])=>{const v=r.v?.[k];if(v==null||v==='')return;
+        if(typeof mp==='number')P.t(mp,v,15.5);else(Array.isArray(v)?v:[v]).forEach(x=>{if(mp[x]!=null)P.c(mp[x])})})})};
+  const units=k=>{const u=o.absent?.[k]?[]:(o.groups[k]||[]);return u.length?u:[null]};
+  const gen=(P,a)=>{[I.g_v,I.g_ph,I.g_w,I.m_a,I.m_v,I.m_ph,I.m_w,I.m_no].forEach((v,i)=>P.t(i,v));a.forEach(([i,v])=>P.t(i,v));P.c(0,I.asb==='มี');P.c(1,I.asb==='ไม่มี');P.t(17,I.asb==='ไม่มี'?I.asb_why:'')};
+  if(!W){
+    let P=page(3);const d=pd(I.date),s=pd(sd);
+    [I.eng_name,I.eng_age,I.eng_job,I.eng_addr,I.eng_moo,I.eng_soi,I.eng_road,I.eng_tambon,I.eng_amphoe,I.eng_prov,I.eng_tel,I.eng_level,I.eng_lic,thDate(I.eng_lic_from),thDate(I.eng_lic_to),
+     I.f_name,I.f_owner,I.f_biz,I.f_reg,I.f_addr,I.f_moo,I.f_soi,I.f_road,I.f_tambon,I.f_amphoe,I.f_prov,I.f_tel,d?.d,d&&MON[d.m-1],d&&d.y+543].forEach((v,i)=>P.t(i,v));
+    P.sig(30,'owner');P.sig(31,'eng');P.t(32,I.owner_sign||I.f_owner);P.t(33,I.eng_name);
+    if(s)[s.d,s.m,s.y+543,s.d,s.m,s.y+543].forEach((v,i)=>P.t(34+i,v,16));
+    P=page(4);gen(P,[[8,I.tx_n],[9,I.tx_kva],[10,I.gen_n],[11,I.gen_kva],[12,I.peak_kw],[13,I.r1_name],[14,I.r1_pos],[15,I.r2_name],[16,I.r2_pos]]);
+    P.c(2,I.haz==='มี');P.c(3,I.haz==='ไม่มี');['สมาคมวิศวกรรมสถานแห่งประเทศไทย ในพระบรมราชูปถัมภ์','การไฟฟ้านครหลวง','การไฟฟ้าส่วนภูมิภาค','อื่น ๆ'].forEach((x,i)=>P.c(4+i,(I.std||[]).includes(x)));P.t(18,(I.std||[]).includes('อื่น ๆ')?I.std_o:'');
+    items(page(5),G.hv,units('hv')[0],0);
+    units('tx').forEach((u,i)=>items(page(6),G.tx,u,i));
+    units('msb').forEach((u,i)=>items(page(7),G.msb,u,i));
+    items(page(8),G.lvm,units('lvm')[0],0);
+    units('sub').forEach((u,i)=>items(page(9),G.sub,u,i));
+    units('eq').forEach((u,i)=>{P=page(10);items(P,G.eq,u,i)});
+    // summary block is printed once, on the last copy of the page that carries it
+    P.t(5,thDate(I.date));P.lines([6,7,8,9,10],o.sum.general);P.c(0,res==='ok');P.c(1,res==='fix');P.t(11,res==='fix'?o.sum.days:'');
+    P.sig(12,'eng');P.sig(13,'owner');P.t(14,I.eng_name);P.t(15,I.owner_sign||I.f_owner);P.t(16,thDate(sd));P.t(17,thDate(sd));
+  }else{
+    const q2=I.q==='(2) นิติบุคคล';let P=page(1);
+    [I.f_name,I.f_jreg,I.f_biz,I.f_owner,I.f_addr,I.f_soi,I.f_road,I.f_tambon,I.f_amphoe,I.f_prov,I.f_tel,thDate(I.last_date),thDate(I.date),thDate(I.date_to||I.date),I.days||daysBetween(I.date,I.date_to),
+     engFull,I.jur_name,q2?I.jur_reg:I.eng_pid,I.eng_addr,I.eng_soi,I.eng_road,I.eng_tambon,I.eng_amphoe,I.eng_prov,I.eng_tel,I.eng_email].forEach((v,i)=>P.t(i,v));
+    P.c(0,!q2);P.c(1,q2);
+    if(!q2)[I.eng_lic,I.eng_level,thDate(I.eng_lic_to),I.eng_m9].forEach((v,i)=>P.t(26+i,v));
+    else[I.jur_lic,thDate(I.jur_lic_exp),I.jur_m11,thDate(I.jur_m11_exp),engFull,I.eng_lic,I.eng_level,thDate(I.eng_lic_to),I.eng_pid].forEach((v,i)=>P.t(30+i,v));
+    P=page(2);gen(P,[[8,I.peak_kw],[9,I.tx_n],[10,I.tx_kva],[11,I.gen_n],[12,I.gen_kva],[13,I.r1_name],[14,I.r1_pos],[15,I.r2_name],[16,I.r2_pos]]);
+    const hv=units('hv')[0];items(P,G.hv,hv,0);
+    units('tx').forEach((u,i)=>{P=page(3);if(!i)items(P,G.hv,hv,0);items(P,G.tx,u,i);items(page(4),G.tx,u,i)});
+    units('msb').forEach((u,i)=>items(page(5),G.msb,u,i));
+    items(page(6),G.lvm,units('lvm')[0],0);
+    units('sub').forEach((u,i)=>items(page(7),G.sub,u,i));
+    units('eq').forEach((u,i)=>{P=page(8);items(P,G.eq,u,i)});
+    P.c(0,res==='ok');P.c(1,res==='fix');P.t(5,res==='fix'?o.sum.days:'');P.lines([6,7,8,9,10,11,12,13,14,15,16,17,18],o.sum.comments);
+    P=page(9);
+    if(!q2){P.sig(0,'eng');P.t(1,shDate(sd));P.t(2,engFull)}else{P.sig(3,'jur');P.t(4,shDate(sd));P.t(5,I.jur_name);P.sig(6,'eng');P.t(7,shDate(sd));P.t(8,engFull)}
+    P.sig(9,'owner');P.t(10,shDate(sd));P.t(11,I.owner_sign||I.f_owner);
+  }
+  return out;
+}
+// builds every report page into host: official form pages first, then the defect list and photo appendix
+function buildPages(host,o){
+  host.innerHTML='';
+  const pr=document.createElement('div');pr.style.cssText='position:absolute;visibility:hidden;font:100px/1 "TH Sarabun New"';pr.innerHTML='ก<span style="display:inline-block;width:1px;height:0"></span>';host.append(pr);
+  const k=(pr.lastChild.getBoundingClientRect().top-pr.getBoundingClientRect().top)/100||.75;pr.remove();   // where the text baseline sits inside a line box
+  const pages=formPages(o).map(P=>{const pg=document.createElement('div');pg.className='pg fp';pg.style.setProperty('--k',k.toFixed(4));
+    pg.innerHTML=`<img class="bg" src="forms/${o.type}-${P.n}.png">${P.h.join('')}`;host.append(pg);return pg});
+  // long values shrink to stay inside their dotted line or comment cell
+  pages.forEach(pg=>{pg.querySelectorAll('.ft').forEach(e=>{let f=parseFloat(e.style.fontSize);const m=f*.55;while(e.scrollWidth>e.clientWidth+1&&f>m){f-=.5;e.style.fontSize=f+'px'}});
+    pg.querySelectorAll('.fnt').forEach(e=>{let f=14.5;while(e.scrollHeight>e.clientHeight+1&&f>9){f-=.5;e.style.fontSize=f+'px'}})});
+  const B=blocks(o),i=B.findIndex(b=>b.mark);let X=B.slice(i+1);while(X.length&&X[0].brk)X.shift();
+  if(X.length)pages.push(...paginate(host,X,o.type,true));
+  return pages;
+}
 function daysBetween(a,b){const x=pd(a),y=pd(b);if(!x)return'';if(!y)return'1';return String(Math.round((Date.UTC(y.y,y.m-1,y.d)-Date.UTC(x.y,x.m-1,x.d))/864e5)+1)}
-function paginate(host,B,type){
-  host.innerHTML='';const pages=[];let pg,bd,tbl=null;
+function paginate(host,B,type,keep){
+  if(!keep)host.innerHTML='';const pages=[];let pg,bd,tbl=null;
   const np=()=>{pg=document.createElement('div');pg.className='pg '+(type||'');pg.innerHTML=`<div class="pn"></div><div class="bd"></div>`;host.append(pg);pages.push(pg);bd=pg.lastChild;tbl=null};
   const over=()=>bd.scrollHeight>bd.clientHeight+1;
   np();
@@ -661,7 +769,7 @@ function paginate(host,B,type){
     if(over()&&bd.childNodes.length>1){d.remove();np();bd.append(d)}
   }
   if(!bd.childNodes.length&&pages.length>1){pg.remove();pages.pop()}
-  pages.forEach((p,i)=>{p.firstChild.textContent=i?`-${th(i+1)}-`:''});
+  if(!keep)pages.forEach((p,i)=>{p.firstChild.textContent=i?`-${th(i+1)}-`:''});
   // keep official sizes, but if a single form line is too long for the width, shrink just that line a little (down to 85%)
   pages.forEach(p=>{const tight=l=>l.scrollWidth>l.clientWidth+1||[...l.querySelectorAll('.fl')].some(x=>x.scrollWidth>x.clientWidth+1);
     p.querySelectorAll('.ln,.dlpw h4').forEach(l=>{let f=parseFloat(getComputedStyle(l).fontSize),m=f*.85;while(tight(l)&&f>m){f-=.5;l.style.fontSize=f+'px'}});
@@ -673,7 +781,7 @@ function buildPreview(){
   const prev=$('#prev');if(!prev)return;
   const host=document.createElement('div');host.style.cssText='position:absolute;left:-12000px;top:0;width:794px';document.body.append(host);
   Promise.all(['400','700'].map(w=>document.fonts.load(`${w} 20px "TH Sarabun New"`,'ทดสอบ'))).catch(()=>{}).then(()=>{
-    const pages=paginate(host,blocks(S.cur),S.cur.type);
+    const pages=buildPages(host,S.cur);
     const W=Math.min(794,prev.clientWidth||794),s=W/794;prev.innerHTML='';
     pages.forEach(p=>{const sh=document.createElement('div');sh.className='sheet';sh.style.width=W+'px';sh.style.height=Math.round(1123*s)+'px';p.style.transform=`scale(${s})`;sh.append(p);prev.append(sh)});
     host.remove();const n=$('#pdfs');if(n)n.textContent=`${pages.length} หน้า`;
@@ -687,7 +795,7 @@ async function makePdf(){
   try{
     await flush();st.textContent='กำลังเตรียม…';prog(.03);await loadLibs();await document.fonts.ready;
     await Promise.all(['400','700'].map(w=>document.fonts.load(`${w} 20px "TH Sarabun New"`,'ทดสอบ')));
-    const pages=paginate(host,blocks(S.cur),S.cur.type);
+    const pages=buildPages(host,S.cur);
     await Promise.all([...host.querySelectorAll('img')].map(im=>im.complete?0:new Promise(r=>{im.onload=im.onerror=r})));
     const pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4',compress:true});
     for(let i=0;i<pages.length;i++){st.textContent=`กำลังสร้างหน้า ${i+1}/${pages.length}`;
