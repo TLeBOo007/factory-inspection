@@ -166,8 +166,8 @@ body::before{content:"";position:fixed;inset:0 0 auto 0;height:env(safe-area-ins
 .pg.fp{padding:0;position:relative;display:block;font-size:20px;line-height:1;overflow:hidden}
 .pg.fp .bg{position:absolute;left:0;top:0;width:794px;height:1123px}
 .pg.fp .ft{position:absolute;white-space:nowrap;line-height:1;transform:translateY(calc(var(--k) * -1em))}
-.pg.fp .fx{position:absolute;width:0;height:0}.pg.fp .fx::after{content:"";position:absolute;left:-3px;top:-9px;width:5px;height:11px;border:solid #000;border-width:0 2px 2px 0;transform:rotate(45deg)}
-.pg.fp .fnt{position:absolute;font-size:14.5px;line-height:1.12;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere}
+.pg.fp .fx{position:absolute;width:0;height:0}.pg.fp .fx::after{content:"";position:absolute;left:-2.5px;top:-7.5px;width:4px;height:9px;border:solid #000;border-width:0 1.6px 1.6px 0;transform:rotate(45deg)}
+.pg.fp .fnt{position:absolute;font-size:14px;line-height:1.12;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere}
 .pg.fp .fsg{position:absolute;height:46px;display:flex;align-items:flex-end;justify-content:center}.pg.fp .fsg img{max-height:46px;max-width:100%}
 .pg .sigpage{padding-left:90px}.pg .sl{margin-bottom:16px}.pg .sl .c{padding-left:60px}
 .pg .sl .sgi{justify-content:flex-start;padding-left:200px;height:44px;margin-bottom:-16px}
@@ -674,19 +674,19 @@ function wrapTo(text,widths,fs){
   return lines;
 }
 function formPages(o){
-  const I=o.info,T=o.type,W=T==='dlpw',out=[];
+  const I=o.info,T=o.type,W=T==='dlpw',out=[],TF=W?16:15.5;   // fill-in text sizes match the printed text of each form
   const photos=photoIndex(o);let pn=0;const pref=new Map();photos.forEach(p=>{pn++;const k=p.gen?'gen':`${p.g.k}|${p.ui}|${p.it.id}`;if(!pref.has(k))pref.set(k,[]);pref.get(k).push(pn)});
   const engFull=(I.eng_title&&W?I.eng_title:'')+(I.eng_name||''),sd=o.sum.sign_date||I.date_to||I.date,res=o.sum.result,G={};TPL[T].forEach(g=>G[g.k]=g);
   const page=n=>{const m=FMAP[T][n],P={n,m,h:[]};out.push(P);
-    P.t=(i,v,fs=17,al='center')=>{if(v==null||v==='')return;const r=m.r[i];P.h.push(`<div class="ft" style="left:${r[0]}px;width:${(r[1]-r[0]).toFixed(1)}px;top:${r[2]-2}px;font-size:${fs}px;text-align:${al}">${esc(v)}</div>`)};
+    P.t=(i,v,fs=W?16:15,al='center')=>{if(v==null||v==='')return;const r=m.r[i];P.h.push(`<div class="ft" style="left:${r[0]}px;width:${(r[1]-r[0]).toFixed(1)}px;top:${r[2]-1.5}px;font-size:${fs}px;text-align:${al}">${esc(v)}</div>`)};
     P.c=(i,on=true)=>{if(on){const b=m.b[i];P.h.push(`<span class="fx" style="left:${b[0]}px;top:${b[1]}px"></span>`)}};
-    P.lines=(idx,text,fs=16.5)=>{wrapTo(text,idx.map(i=>m.r[i][1]-m.r[i][0]-6),fs).slice(0,idx.length).forEach((l,k)=>P.t(idx[k],l,fs,'left'))};
+    P.lines=(idx,text,fs=W?16:15)=>{wrapTo(text,idx.map(i=>m.r[i][1]-m.r[i][0]-6),fs).slice(0,idx.length).forEach((l,k)=>P.t(idx[k],l,fs,'left'))};
     P.sig=(i,k)=>{if(o.sig?.[k]){const r=m.r[i];P.h.push(`<div class="fsg" style="left:${r[0]}px;width:${(r[1]-r[0]).toFixed(1)}px;top:${r[2]-44}px"><img src="${esc(o.sig[k])}"></div>`)}};
     return P};
   // one checklist group on one page: tick, comment, and the item's fill-in fields
   const items=(P,g,u,ui)=>{const cfg=FCFG[T][g.k]||{},c=P.m.c;let first=true;
-    if(u){[['no',uno(g,u,ui)],['name',u.n]].forEach(([k,v])=>{if(cfg[k]&&cfg[k][0]===P.n)P.t(cfg[k][1],v,15.5)});
-      Object.entries(cfg.uf||{}).forEach(([k,v])=>{if(v[0]===P.n)P.t(v[1],u[k],15.5)})}
+    if(u){[['no',uno(g,u,ui)],['name',u.n]].forEach(([k,v])=>{if(cfg[k]&&cfg[k][0]===P.n)P.t(cfg[k][1],v,TF)});
+      Object.entries(cfg.uf||{}).forEach(([k,v])=>{if(v[0]===P.n)P.t(v[1],u[k],TF)})}
     g.items.forEach(it=>{const rg=P.m.i?.[it.id];if(!rg)return;const r=u?.it?.[it.id]||{};
       const col={ok:2,imp:3,fix:4}[r.r];if(col)P.h.push(`<span class="fx" style="left:${(c[col]+c[col+1])/2}px;top:${(rg[0]+rg[1])/2}px"></span>`);
       const refs=pref.get(`${g.k}|${ui}|${it.id}`);
@@ -694,7 +694,7 @@ function formPages(o){
       if(refs)note+=(note?'\n':'')+`(ภาพที่ ${refs.map(th).join(', ')})`;
       if(note)P.h.push(`<div class="fnt" style="left:${c[5]+2}px;top:${rg[0]+2}px;width:${(c[6]-c[5]-4).toFixed(1)}px;height:${(rg[1]-rg[0]-4).toFixed(1)}px">${esc(note)}</div>`);
       Object.entries(cfg.f?.[it.id]||{}).forEach(([k,mp])=>{const v=r.v?.[k];if(v==null||v==='')return;
-        if(typeof mp==='number')P.t(mp,v,15.5);else(Array.isArray(v)?v:[v]).forEach(x=>{if(mp[x]!=null)P.c(mp[x])})})})};
+        if(typeof mp==='number')P.t(mp,v,TF);else(Array.isArray(v)?v:[v]).forEach(x=>{if(mp[x]!=null)P.c(mp[x])})})})};
   const units=k=>{const u=o.absent?.[k]?[]:(o.groups[k]||[]);return u.length?u:[null]};
   const gen=(P,a)=>{[I.g_v,I.g_ph,I.g_w,I.m_a,I.m_v,I.m_ph,I.m_w,I.m_no].forEach((v,i)=>P.t(i,v));a.forEach(([i,v])=>P.t(i,v));P.c(0,I.asb==='มี');P.c(1,I.asb==='ไม่มี');P.t(17,I.asb==='ไม่มี'?I.asb_why:'')};
   if(!W){
@@ -702,7 +702,7 @@ function formPages(o){
     [I.eng_name,I.eng_age,I.eng_job,I.eng_addr,I.eng_moo,I.eng_soi,I.eng_road,I.eng_tambon,I.eng_amphoe,I.eng_prov,I.eng_tel,I.eng_level,I.eng_lic,thDate(I.eng_lic_from),thDate(I.eng_lic_to),
      I.f_name,I.f_owner,I.f_biz,I.f_reg,I.f_addr,I.f_moo,I.f_soi,I.f_road,I.f_tambon,I.f_amphoe,I.f_prov,I.f_tel,d?.d,d&&MON[d.m-1],d&&d.y+543].forEach((v,i)=>P.t(i,v));
     P.sig(30,'owner');P.sig(31,'eng');P.t(32,I.owner_sign||I.f_owner);P.t(33,I.eng_name);
-    if(s)[s.d,s.m,s.y+543,s.d,s.m,s.y+543].forEach((v,i)=>P.t(34+i,v,16));
+    if(s)[s.d,s.m,s.y+543,s.d,s.m,s.y+543].forEach((v,i)=>P.t(34+i,v));
     P=page(4);gen(P,[[8,I.tx_n],[9,I.tx_kva],[10,I.gen_n],[11,I.gen_kva],[12,I.peak_kw],[13,I.r1_name],[14,I.r1_pos],[15,I.r2_name],[16,I.r2_pos]]);
     P.c(2,I.haz==='มี');P.c(3,I.haz==='ไม่มี');['สมาคมวิศวกรรมสถานแห่งประเทศไทย ในพระบรมราชูปถัมภ์','การไฟฟ้านครหลวง','การไฟฟ้าส่วนภูมิภาค','อื่น ๆ'].forEach((x,i)=>P.c(4+i,(I.std||[]).includes(x)));P.t(18,(I.std||[]).includes('อื่น ๆ')?I.std_o:'');
     items(page(5),G.hv,units('hv')[0],0);
@@ -744,7 +744,7 @@ function buildPages(host,o){
     pg.innerHTML=`<img class="bg" src="forms/${o.type}-${P.n}.png">${P.h.join('')}`;host.append(pg);return pg});
   // long values shrink to stay inside their dotted line or comment cell
   pages.forEach(pg=>{pg.querySelectorAll('.ft').forEach(e=>{let f=parseFloat(e.style.fontSize);const m=f*.55;while(e.scrollWidth>e.clientWidth+1&&f>m){f-=.5;e.style.fontSize=f+'px'}});
-    pg.querySelectorAll('.fnt').forEach(e=>{let f=14.5;while(e.scrollHeight>e.clientHeight+1&&f>9){f-=.5;e.style.fontSize=f+'px'}})});
+    pg.querySelectorAll('.fnt').forEach(e=>{let f=14;while(e.scrollHeight>e.clientHeight+1&&f>9){f-=.5;e.style.fontSize=f+'px'}})});
   const B=blocks(o),i=B.findIndex(b=>b.mark);let X=B.slice(i+1);while(X.length&&X[0].brk)X.shift();
   if(X.length)pages.push(...paginate(host,X,o.type,true));
   return pages;
