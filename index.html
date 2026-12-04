@@ -1,0 +1,809 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ตรวจไฟฟ้าโรงงาน</title>
+<meta name="theme-color" content="#ffd21f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="fonts.css">
+<style>
+/* VOICE work: a field tool an electrical engineer uses on site, one-handed on a phone
+   IDEA the inspector's clipboard: hazard-yellow board clip on top, the official form underneath
+   PICTURE the tally strip: one cell per checklist item, coloured by its result, filling as the inspection proceeds
+   COLOUR white ground, near-black ink, hazard yellow #ffd21f band; green / amber / red for results
+   TYPE IBM Plex Sans Thai for the app, Sarabun for the printed form
+   LAYOUT one column on phone with a sticky bar; up to 860px centred on laptop */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121316);--ink:light-dark(#15171a,#eceef1);--mut:light-dark(#5d636d,#a3a9b3);--line:light-dark(#dfe2e6,#2c3036);--card:light-dark(#f6f7f8,#1b1d21);--yel:#ffd21f;--yink:#15171a;--ok:light-dark(#178a48,#3fc77a);--imp:light-dark(#c46d00,#f5a524);--fix:light-dark(#cf2a1d,#ff6a5c);--na:light-dark(#8a8f98,#7b818a);--emp:light-dark(#e7e9ec,#2a2d33)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+input,textarea,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 11px;width:100%}
+textarea{min-height:64px;resize:vertical}
+input:focus,textarea:focus{outline:2px solid var(--yel);outline-offset:0;border-color:var(--ink)}
+.wrap{max-width:860px;margin:0 auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.band{background:var(--yel);color:var(--yink);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 22px);padding-bottom:20px}
+.band h1{font-size:clamp(28px,6vw,40px);line-height:1.08;letter-spacing:-.02em;margin:0 0 4px;font-weight:700}
+.band p{margin:0;font-size:15px;max-width:60ch}
+.hz{height:10px;background:repeating-linear-gradient(-45deg,var(--yink) 0 12px,var(--yel) 12px 24px)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{border:1.5px solid var(--ink);background:transparent;border-radius:10px;padding:10px 16px;min-height:44px;font-weight:600}
+.btn.pri{background:var(--ink);color:var(--bg)}
+.band .btn{border-color:var(--yink);color:var(--yink)}.band .btn.pri{background:var(--yink);color:var(--yel)}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:14px;border-radius:8px}
+.btn.ghost{border-color:var(--line)}
+.btn.danger{border-color:var(--fix);color:var(--fix)}
+.btn:disabled{opacity:.45}
+.list{display:grid;gap:12px;padding-block:20px 40px}
+.card{background:var(--card);border-radius:14px;padding:14px 16px;border:1px solid var(--line)}
+.ic{display:grid;gap:8px}
+.ic h3{margin:0;font-size:18px;line-height:1.3}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:6px;background:var(--ink);color:var(--bg)}
+.tag.w{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.meta{color:var(--mut);font-size:14px}
+.tally{display:flex;flex-wrap:wrap;gap:2px}
+.tally i{width:9px;height:14px;border-radius:2px;background:var(--emp)}
+.tally i.ok{background:var(--ok)}.tally i.imp{background:var(--imp)}.tally i.fix{background:var(--fix)}.tally i.na{background:var(--na)}
+.cnt{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}
+.cnt b{font-variant-numeric:tabular-nums}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:0}
+.empty{padding:36px 8px;text-align:center;color:var(--mut)}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--yel);color:var(--yink);border-bottom:2px solid var(--yink)}
+body::before{content:"";position:fixed;inset:0 0 auto 0;height:env(safe-area-inset-top,0px);background:var(--yel);z-index:6}
+.top .wrap{padding-block:8px}
+.tb{display:flex;align-items:center;gap:10px}
+.tb .t{flex:1;font-weight:700;font-size:16px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sv{font-size:13px;white-space:nowrap}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:8px}
+.tabs button{border:0;background:transparent;border-radius:8px;padding:7px 2px;font-size:14px;font-weight:600;color:var(--yink)}
+.tabs button.on{background:var(--yink);color:var(--yel)}
+.top .tally{margin-top:8px}.top .tally i{background:rgba(0,0,0,.14)}.top .tally i.ok{background:#0f6e38}.top .tally i.imp{background:#b25f00}.top .tally i.fix{background:#c2210f}.top .tally i.na{background:#6b7079}
+.sec{padding-block:18px}
+.sec>h2{font-size:22px;line-height:1.2;margin:8px 0 12px;letter-spacing:-.01em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 12px}
+.fld{display:grid;gap:4px}
+.fld.wide{grid-column:1/-1}
+.fld label,.lab{font-size:14px;color:var(--mut);font-weight:500}
+.u{display:flex;align-items:center;gap:6px}.u span{font-size:14px;color:var(--mut);white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1.5px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 12px;font-size:14px;min-height:36px}
+.chip.on{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.grp{border:1px solid var(--line);border-radius:14px;margin-bottom:16px;overflow:hidden}
+.gh{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 14px;background:var(--card);border-bottom:1px solid var(--line)}
+.gh h3{margin:0;font-size:18px;flex:1;line-height:1.3}
+.unit{padding:12px 14px;border-top:4px solid var(--line)}
+.unit:first-of-type{border-top:0}
+.uh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.uh b{font-size:16px}
+.it{border-top:1px solid var(--line);padding:12px 0}
+.it:first-child{border-top:0}
+.ith{display:flex;gap:8px;align-items:baseline}
+.ith .c{font-weight:700;white-space:nowrap}
+.ith .l{font-weight:600}
+.subs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.subs button{border:1px dashed var(--line);background:transparent;border-radius:8px;padding:4px 9px;font-size:13px;color:var(--mut);text-align:left}
+.st{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0 8px}
+.st button{border:1.5px solid var(--line);background:var(--bg);border-radius:10px;min-height:44px;font-size:14px;font-weight:600;padding:4px 2px;line-height:1.2}
+.st button.on.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.st button.on.imp{background:var(--imp);border-color:var(--imp);color:#fff}
+.st button.on.fix{background:var(--fix);border-color:var(--fix);color:#fff}
+.st button.on.na{background:var(--na);border-color:var(--na);color:#fff}
+.it.ok{box-shadow:inset 4px 0 0 var(--ok);padding-left:10px}.it.imp{box-shadow:inset 4px 0 0 var(--imp);padding-left:10px}.it.fix{box-shadow:inset 4px 0 0 var(--fix);padding-left:10px}.it.na{box-shadow:inset 4px 0 0 var(--na);padding-left:10px}
+.vals{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px 10px;margin:8px 0}
+.phs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.ph{width:72px;height:72px;border-radius:8px;overflow:hidden;border:1px solid var(--line);position:relative;padding:0;background:var(--card)}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph.up::after{content:"กำลังอัปโหลด";position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.55);color:#fff;font-size:11px}
+.addph{width:72px;height:72px;border-radius:8px;border:1.5px dashed var(--mut);background:transparent;font-size:12px;line-height:1.2;color:var(--mut)}
+.hide{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.note{font-size:14px;color:var(--mut)}
+.warn{background:light-dark(#fff4d1,#3a3010);border:1px solid var(--imp);border-radius:10px;padding:10px 12px;font-size:14px}
+.sig{border:1.5px dashed var(--mut);border-radius:10px;height:110px;display:grid;place-items:center;background:#fff;overflow:hidden}
+.sig img{max-height:100px;max-width:100%}
+.sig span{color:#777;font-size:14px}
+.sigs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:20;display:grid;place-items:center;padding:16px}
+.mbox{background:var(--bg);border-radius:14px;padding:16px;width:min(640px,100%);display:grid;gap:12px;max-height:92vh;overflow:auto}
+.pad{width:100%;height:220px;background:#fff;border:1px solid var(--line);border-radius:10px;touch-action:none}
+.mbox img.big{width:100%;max-height:60vh;object-fit:contain;background:#000;border-radius:8px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:30;font-size:14px;max-width:90vw}
+.prev{display:grid;gap:14px;justify-items:center;padding-block:10px 30px}
+.sheet{background:#fff;box-shadow:0 1px 0 #0002,0 0 0 1px #0001;position:relative;overflow:hidden}
+.sheet>.pg{transform-origin:0 0;position:absolute;left:0;top:0}
+.bar{height:8px;border-radius:4px;background:var(--emp);overflow:hidden}.bar i{display:block;height:100%;background:var(--ink);width:0}
+.stat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.stat div{border-radius:10px;padding:10px;background:var(--card);border:1px solid var(--line)}
+.stat b{display:block;font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:var(--mut)}
+/* ---------- printed form (always white paper) ---------- */
+.pg{width:794px;height:1123px;background:#fff;color:#000;font:20px/1.2 "TH Sarabun New",serif;letter-spacing:.01px;padding:40px 58px 44px;display:flex;flex-direction:column}
+.pg .pn{text-align:center;height:26px;font-size:20px}
+.pg .bd{flex:1;overflow:hidden;min-height:0}
+.pg h4{font-size:22px;line-height:1.15;text-align:center;margin:6px 0 10px;font-weight:700}
+.pg p{margin:0 0 3px}
+.pg .ind{text-indent:48px}
+.pg .f{display:inline-block;border-bottom:1px dotted #000;min-width:44px;padding:0 5px;text-align:center;line-height:1.15;text-indent:0}
+.pg .f.l{min-width:140px}.pg .f.xl{min-width:250px}
+.pg .rt{text-align:right}
+.pg table{width:100%;border-collapse:collapse;table-layout:fixed}
+.pg th,.pg td{border:1px solid #000;padding:3px 5px;vertical-align:top;font-size:18.5px;line-height:1.15}
+.pg th{font-weight:700;text-align:center;vertical-align:middle;font-size:17px;padding:3px 2px}
+.pg td.ck{text-align:center;vertical-align:middle}
+.pg .cb{display:inline-block;width:12px;height:12px;border:1px solid #000;position:relative;vertical-align:-1px;margin-right:4px}
+.pg .cb.on::after,.pg .tk::after{content:"";position:absolute;left:3px;top:-1px;width:4px;height:9px;border:solid #000;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.pg .tk{display:inline-block;width:12px;height:14px;position:relative}
+.pg .box{border:1px solid #000;padding:10px 14px;margin-bottom:10px}
+.pg .sgr{display:grid;grid-template-columns:1fr 1fr;gap:36px}
+.pg .sgi{height:54px;display:flex;align-items:flex-end;justify-content:center}
+.pg .sgi img{max-height:54px;max-width:220px}
+.pg .ss{font-size:17px;line-height:1.15}
+.pg .pgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px}
+.pg figure{margin:0;border:1px solid #000;padding:6px;break-inside:avoid}
+.pg figure .im{height:250px;display:flex;align-items:center;justify-content:center;background:#f2f2f2;overflow:hidden}
+.pg figure img{max-width:100%;max-height:250px;display:block}
+.pg figcaption{font-size:18px;line-height:1.15;margin-top:5px}
+.pg .gap{height:10px}
+.pg .ln{display:flex;align-items:baseline;column-gap:6px;margin-bottom:1px}
+.pg .ln.wr{flex-wrap:wrap}
+.pg .ln .lb{white-space:nowrap;flex:none}
+.pg .ln.tx .lb{white-space:normal;flex:1}
+.pg .fl{min-width:0;border-bottom:1px dotted #000;padding:0 4px;white-space:nowrap;overflow:hidden;text-align:center;line-height:1.12}
+.pg .i1{padding-left:32px}.pg .i2{padding-left:64px}.pg .i3{padding-left:96px}
+.pg .op{display:inline-block;margin-right:22px;white-space:nowrap}
+.pg .hg2{padding-left:58px;text-indent:-26px;margin-bottom:3px}
+.pg .tl{border-bottom:1px dotted #000;min-height:1.28em;padding:0 4px}
+.pg .sg{display:flex;flex-direction:column;gap:2px}.pg .sg .c{text-align:center;white-space:nowrap;font-size:19px}
+.pg .nt{display:flex;gap:10px;font-size:17px;line-height:1.15}.pg .nt>div{padding-left:18px}.pg .nt>span{flex:none}.pg .hg{padding-left:18px;text-indent:-18px}
+.pg .sigpage{padding-left:90px}.pg .sl{margin-bottom:16px}.pg .sl .c{padding-left:60px}
+.pg .sl .sgi{justify-content:flex-start;padding-left:200px;height:44px;margin-bottom:-16px}
+.pg .sg .sgi{margin-bottom:-14px}
+@media(max-width:600px){.stat b{font-size:22px}.st button{font-size:13px}}
+</style>
+</head><body>
+<div id="app"><div class="band"><div class="wrap"><h1>ตรวจไฟฟ้าโรงงาน</h1><p>กำลังเปิด…</p></div></div><div class="hz"></div></div>
+<input type="file" id="fCam" class="hide" accept="image/*" capture="environment">
+<input type="file" id="fLib" class="hide" accept="image/*" multiple>
+<input type="file" id="fRes" class="hide" accept=".json,application/json">
+
+<script>
+{
+/* ====================== helpers ====================== */
+const $=(s,r=document)=>r.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const th=s=>String(s??'').replace(/[0-9]/g,d=>'๐๑๒๓๔๕๖๗๘๙'[d]);
+const MON=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+const pd=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?{y:+m[1],m:+m[2],d:+m[3]}:null};
+const thDate=s=>{const p=pd(s);return p?`${p.d} ${MON[p.m-1]} ${p.y+543}`:''};
+const shDate=s=>{const p=pd(s);return p?`${p.d}/${p.m}/${p.y+543}`:''};
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const getP=(o,path)=>path.split('.').reduce((a,k)=>a==null?a:a[k],o);
+const setP=(o,path,v)=>{const ks=path.split('.');let a=o;for(let i=0;i<ks.length-1;i++){if(a[ks[i]]==null)a[ks[i]]=/^\d+$/.test(ks[i+1])?[]:{};a=a[ks[i]]}a[ks.at(-1)]=v};
+let toastT;const toast=m=>{let t=$('.toast');if(!t){t=document.createElement('div');t.className='toast';document.body.append(t)}t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,3200)};
+const ST={ok:'ใช้ได้',imp:'ควรปรับปรุง',fix:'ต้องแก้ไข',na:'ไม่มี'};
+const TYPES={diw:{short:'กรมโรงงานฯ',name:'แบบรายงานการตรวจสอบและรับรองความปลอดภัยของระบบไฟฟ้าในโรงงาน (กรมโรงงานอุตสาหกรรม)'},dlpw:{short:'กรมสวัสดิการฯ',name:'บันทึกผลการตรวจสอบและรับรองระบบไฟฟ้าและบริภัณฑ์ไฟฟ้า (กรมสวัสดิการและคุ้มครองแรงงาน)'}};
+
+/* ====================== checklist templates (from the two official forms) ====================== */
+const OCP=[{k:'kind',l:'ชนิด'},{k:'ic',l:'IC',u:'kA'},{k:'v',l:'แรงดัน',u:'V'},{k:'at',l:'พิกัดกระแส AT',u:'A'},{k:'af',l:'AF',u:'A'}];
+const TEMP=[{k:'t',l:'',t:'radio',o:['ปกติ','ผิดปกติ']}];
+function tpl(type){
+  const W=type==='dlpw',P=W?'4':'2';
+  const g=[];
+  g.push({k:'hv',col:W?`${P}.1 แรงสูง`:`${P}.1 ระบบไฟฟ้าแรงสูง`,title:W?`${P}.1 แรงสูง`:`${P}.1 ระบบไฟฟ้าแรงสูง`,rep:false,items:[
+    {c:`${P}.1.1`,l:'สายอากาศ',s:W?['สภาพเสา','การประกอบอุปกรณ์หัวเสา','สายยึดโยง (Guy Wire)','การพาดสาย (สภาพสาย ระยะหย่อนยาน)','ระยะห่างของสายกับอาคาร สิ่งก่อสร้างหรือต้นไม้','การติดตั้งล่อฟ้าและสภาพ','การต่อลงดินและสภาพ']:['สภาพเสา','การประกอบอุปกรณ์หัวเสา','สายยึดโยง (Guy Wire)','ชนิดของสายไฟฟ้า (การหุ้มฉนวน)','การพาดสาย (สภาพสาย ระยะหย่อนยาน)','ระยะห่างของสายกับอาคาร สิ่งก่อสร้างหรือต้นไม้','การติดตั้งล่อฟ้าและสภาพ','สภาพของจุดต่อสาย','การต่อลงดินและสภาพ']},
+    {c:`${P}.1.2`,l:'การติดตั้งเครื่องปลดวงจรต้นทาง (ส่วนของผู้ใช้ไฟ)',s:W?['สวิตช์ตัดตอน (Disconnecting Switch)','RMU','อื่น ๆ']:['ดรอปฟิวส์คัตเอาต์','สวิตช์ตัดตอน (Disconnecting Switch)','RMU','อื่น ๆ']},
+    {c:`${P}.1.3`,l:'อื่น ๆ',other:1}]});
+  g.push({k:'tx',col:W?`${P}.2 หม้อแปลง`:`${P}.2 หม้อแปลงไฟฟ้า`,title:W?`${P}.2 หม้อแปลง`:`${P}.2 หม้อแปลงไฟฟ้า`,rep:true,unit:'หม้อแปลงลูกที่',items:[
+    {c:`${P}.2.1`,l:'หม้อแปลงลูกที่ {n}',f:[{k:'kva',l:'ขนาด',u:'kVA'},{k:'v',l:'แรงดัน',u:'V'},{k:'z',l:'Impedance Voltage',u:'%'},{k:'type',l:'ชนิด',t:'radio',o:['Oil','Dry','อื่น ๆ']}]},
+    {c:`${P}.2.2`,l:'การติดตั้ง',f:[{k:'inst',l:'',t:'radio',o:['นั่งร้าน','แบบแขวน','ลานหม้อแปลง','ในห้องหม้อแปลง','อื่น ๆ']}]},
+    {c:`${P}.2.3`,l:'เครื่องป้องกันกระแสเกินด้านไฟเข้า',f:[{k:'kind',l:'แบบ'},{k:'a',l:'พิกัดกระแส',u:'A'}]},
+    {c:`${P}.2.4`,l:'การต่อสายแรงต่ำและแรงสูงที่หม้อแปลง'},
+    {c:`${P}.2.5`,l:'การติดตั้งล่อฟ้าแรงสูง (Lightning Arrester)'},
+    {c:`${P}.2.6`,l:W?'การติดตั้งดรอปฟิวส์คัตเอาท์':'การติดตั้งดรอปฟิวส์คัตเอาต์'},
+    {c:`${P}.2.7`,l:'การป้องกันการสัมผัสส่วนที่มีไฟฟ้า'},
+    {c:`${P}.2.8`,l:'สายดินกับตัวถังหม้อแปลงและล่อฟ้าแรงสูง'},
+    W?{c:`${P}.2.9`,l:'สายดินของหม้อแปลง',s:['สภาพหลักดินและจุดต่อ','สายต่อหลักดิน','สภาพสายดินและจุดต่อ'],f:[{k:'kind',l:'สายต่อหลักดิน ชนิด'},{k:'mm2',l:'ขนาด',u:'mm²'}]}
+     :{c:`${P}.2.9`,l:'สายดินของหม้อแปลง',s:['สภาพหลักดินและจุดต่อ','สภาพสายดินและจุดต่อ'],f:[{k:'ohm',l:'ค่าความต้านทานของสายดิน',u:'โอห์ม'}]},
+    {c:`${P}.2.10`,l:'สภาพภายนอกหม้อแปลง',s:['สารดูดความชื้น','สภาพบุชชิ่ง','ปริมาณและการรั่วซึมของน้ำมันหม้อแปลง','อุณหภูมิหม้อแปลง']},
+    {c:`${P}.2.11`,l:'สภาพแวดล้อมหม้อแปลง',s:['การระบายอากาศ','ความชื้น','สภาพรั้วกั้น/ลานและการต่อลงดิน','สภาพทั่วไป']},
+    {c:`${P}.2.12`,l:'อื่น ๆ',other:1}]});
+  const swS=['สภาพทั่วไป','จุดต่อสายและจุดต่อบัสบาร์','ที่ว่างเพื่อปฏิบัติงานที่จุดติดตั้งตู้เมนสวิตช์','แสงสว่างเหนือที่ว่างเพื่อปฏิบัติงาน','การต่อฝาก','การป้องกันส่วนสัมผัสที่มีไฟฟ้า','ป้ายชื่อและแผนภาพเส้นเดี่ยว (Single Line Diagram) ของเมนสวิตช์'];
+  g.push({k:'msb',col:`${P}.3 ตู้เมนสวิตช์`,title:`${P}.3 ตู้เมนสวิตช์`,rep:true,unit:'ตู้เมนสวิตช์ที่',items:[
+    {c:`${P}.3.1`,l:'ตู้เมนสวิตช์ที่ {n}',s:swS,f:[{k:'from',l:'รับจากหม้อแปลงลูกที่'},{k:'inst',l:'',t:'radio',o:['ติดตั้งภายนอกอาคาร','ติดตั้งภายในอาคาร','อื่น ๆ']}]},
+    {c:`${P}.3.2`,l:'เครื่องป้องกันกระแสเกิน',f:OCP},
+    {c:`${P}.3.3`,l:'สายดินของแผงสวิตช์',s:['สภาพหลักดินและจุดต่อ','สายต่อหลักดิน','สภาพสายดินและจุดต่อ'],f:W?[{k:'kind',l:'สายต่อหลักดิน ชนิด'},{k:'mm2',l:'ขนาด',u:'mm²'}]:[{k:'kind',l:'สายต่อหลักดิน ชนิด'},{k:'mm2',l:'ขนาด',u:'mm²'},{k:'ohm',l:'ค่าความต้านทานของหลักดิน',u:'โอห์ม'}]},
+    {c:`${P}.3.4`,l:'อุณหภูมิของอุปกรณ์',f:TEMP},
+    {c:`${P}.3.5`,l:'อื่น ๆ',other:1}]});
+  g.push({k:'lvm',col:W?`${P}.4 แรงต่ำภายในอาคาร`:`${P}.4 ระบบไฟฟ้าแรงต่ำ`,title:`${P}.4.1 วงจรเมน (Main Circuit)`,rep:false,items:[
+    {c:`${P}.4.1.1`,l:'สายเข้าเมนสวิตช์',f:[{k:'ph_kind',l:'สายเฟส ชนิด'},{k:'ph_mm2',l:'ขนาด',u:'mm²'},{k:'n_kind',l:'สายนิวทรัล ชนิด'},{k:'n_mm2',l:'ขนาด',u:'mm²'},{k:'run',l:'เดินใน',t:'multi',o:['ท่อร้อยสาย (Conduit)','รางเดินสาย (Wire Way)','รางเคเบิล (Cable Tray)','ลูกถ้วยราวยึดสาย (Rack)','อื่น ๆ']},{k:'tray',l:'รางเคเบิล แบบ'}]},
+    {c:`${P}.4.1.2`,l:'รางเดินสายและรางเคเบิล',s:['สภาพการติดตั้งและใช้งาน','ความต่อเนื่องทางไฟฟ้า การต่อฝากและการต่อลงดิน']},
+    {c:`${P}.4.1.3`,l:'สภาพฉนวนสายไฟ'},
+    {c:`${P}.4.1.4`,l:'สภาพจุดต่อของสาย'},
+    {c:`${P}.4.1.5`,l:'การป้องกันความร้อนจากการเหนี่ยวนำ'},
+    {c:`${P}.4.1.6`,l:'อุณหภูมิของอุปกรณ์',f:TEMP},
+    {c:`${P}.4.1.7`,l:'อื่น ๆ',other:1}]});
+  g.push({k:'sub',col:W?`${P}.4 แรงต่ำภายในอาคาร`:`${P}.4 ระบบไฟฟ้าแรงต่ำ`,title:`${P}.4.2 แผงย่อย`,rep:true,unit:'แผงย่อยที่',uf:[{k:'loc',l:'ตำแหน่งหรือพื้นที่ติดตั้ง'},{k:'from',l:'รับจากตู้เมนสวิตช์ที่'}],items:[
+    {c:`${P}.4.2.1`,l:'การติดตั้ง',s:W?['สภาพทั่วไป','จุดต่อสาย และจุดต่อบัสบาร์','ที่ว่างเพื่อปฏิบัติงานที่จุดติดตั้งแผงย่อย','แสงสว่างเหนือที่ว่างเพื่อปฏิบัติงาน','การป้องกันส่วนสัมผัสที่มีไฟฟ้า']:['สภาพทั่วไป','จุดต่อสายและจุดต่อบัสบาร์','ที่ว่างเพื่อปฏิบัติงานที่จุดติดตั้งแผงย่อย','แสงสว่างเหนือที่ว่างเพื่อปฏิบัติงาน','การต่อฝาก','การป้องกันส่วนสัมผัสที่มีไฟฟ้า','ป้ายชื่อและแผนภาพเส้นเดี่ยว (Single Line Diagram) ของแผงย่อย'],f:[{k:'inst',l:'',t:'radio',o:['ติดตั้งภายนอกอาคาร','ติดตั้งภายในอาคาร','อื่น ๆ']}]},
+    {c:`${P}.4.2.2`,l:'เครื่องป้องกันกระแสเกินของแผงย่อย',f:OCP},
+    {c:`${P}.4.2.3`,l:'สายดินของแผงย่อย',s:['สภาพสายดินและจุดต่อ'],f:[{k:'kind',l:'สายดิน ชนิด'},{k:'mm2',l:'ขนาด',u:'mm²'}]},
+    {c:`${P}.4.2.4`,l:'อุณหภูมิของอุปกรณ์',f:TEMP},
+    {c:`${P}.4.2.5`,l:'อื่น ๆ',other:1}]});
+  g.push({k:'eq',col:W?`${P}.5 บริภัณฑ์ไฟฟ้า`:`${P}.5 บริภัณฑ์ไฟฟ้าอื่น`,title:W?`${P}.5 บริภัณฑ์ไฟฟ้า`:`${P}.5 บริภัณฑ์ไฟฟ้าอื่น`,rep:true,unit:'ชื่อบริภัณฑ์ไฟฟ้า',named:1,items:[
+    {c:`${P}.5.1`,l:'การติดตั้ง'},{c:`${P}.5.2`,l:'สภาพภายนอก'},{c:`${P}.5.3`,l:'อื่น ๆ',other:1}]});
+  g.forEach(x=>x.items.forEach(i=>i.id=i.c.replace(/\./g,'_')));
+  return g;
+}
+const TPL={diw:tpl('diw'),dlpw:tpl('dlpw')};
+
+/* ====================== info fields ====================== */
+const ADDR=p=>[{k:p+'addr',l:'เลขที่'},{k:p+'moo',l:'หมู่ที่'},{k:p+'soi',l:'ตรอก/ซอย'},{k:p+'road',l:'ถนน'},{k:p+'tambon',l:'ตำบล/แขวง'},{k:p+'amphoe',l:'อำเภอ/เขต'},{k:p+'prov',l:'จังหวัด'}];
+const GEN=[{k:'g_v',l:'ระบบไฟฟ้า',u:'โวลต์'},{k:'g_ph',l:'จำนวนเฟส',u:'เฟส'},{k:'g_w',l:'จำนวนสาย',u:'สาย'},
+ {k:'m_a',l:'เครื่องวัดหน่วยไฟฟ้า',u:'แอมแปร์'},{k:'m_v',l:'แรงดันเครื่องวัด',u:'โวลต์'},{k:'m_ph',l:'เครื่องวัด',u:'เฟส'},{k:'m_w',l:'เครื่องวัด',u:'สาย'},{k:'m_no',l:'หมายเลขเครื่องวัด'},
+ {k:'tx_n',l:'หม้อแปลงกำลัง จำนวน',u:'ลูก'},{k:'tx_kva',l:'หม้อแปลง รวม',u:'kVA'},{k:'gen_n',l:'เครื่องกำเนิดไฟฟ้าสำรอง',u:'เครื่อง'},{k:'gen_kva',l:'เครื่องกำเนิดฯ รวม',u:'kVA/kW'},
+ {k:'peak_kw',l:'ใช้ไฟสูงสุดรอบ 12 เดือน',u:'กิโลวัตต์'},
+ {k:'r1_name',l:'ผู้รับผิดชอบระบบไฟฟ้า 1'},{k:'r1_pos',l:'ตำแหน่ง'},{k:'r2_name',l:'ผู้รับผิดชอบระบบไฟฟ้า 2'},{k:'r2_pos',l:'ตำแหน่ง'},
+ {k:'asb',l:'แบบการติดตั้งระบบไฟฟ้าจริง (As built Drawing)',t:'radio',o:['มี','ไม่มี'],w:1},{k:'asb_why',l:'เหตุผล (กรณีไม่มี)',w:1,show:i=>i.asb==='ไม่มี'}];
+const INFO={
+ diw:[
+  {h:'ผู้ตรวจสอบ (วิศวกร)',eng:1,f:[{k:'eng_name',l:'ชื่อ-นามสกุล',w:1},{k:'eng_age',l:'อายุ (ปี)'},{k:'eng_job',l:'อาชีพ'},...ADDR('eng_'),{k:'eng_tel',l:'โทรศัพท์'},
+   {k:'eng_level',l:'ระดับใบอนุญาต',t:'radio',o:['ภาคี','สามัญ','วุฒิ'],w:1},{k:'eng_lic',l:'เลขทะเบียน'},{k:'eng_lic_from',l:'ตั้งแต่วันที่',t:'date'},{k:'eng_lic_to',l:'ถึงวันที่',t:'date'}]},
+  {h:'โรงงานที่ตรวจ',f:[{k:'f_name',l:'ชื่อโรงงาน',w:1},{k:'f_owner',l:'ชื่อผู้ประกอบกิจการโรงงาน',w:1},{k:'f_biz',l:'ประกอบกิจการ',w:1},{k:'f_reg',l:'ทะเบียนโรงงานเลขที่',w:1},...ADDR('f_'),{k:'f_tel',l:'โทรศัพท์'},{k:'date',l:'วันที่ตรวจ',t:'date'}]},
+  {h:'1. ข้อมูลทั่วไป',f:[...GEN.filter(x=>!x.k.startsWith('asb')).slice(0,13),...GEN.slice(13),
+   {k:'haz',l:'1.8 มีการเดินสายและติดตั้งอุปกรณ์ไฟฟ้าอยู่ในบริเวณอันตราย',t:'radio',o:['มี','ไม่มี'],w:1},
+   {k:'std',l:'1.9 มาตรฐานอ้างอิงที่ใช้ในการตรวจสอบ',t:'multi',o:['สมาคมวิศวกรรมสถานแห่งประเทศไทย ในพระบรมราชูปถัมภ์','การไฟฟ้านครหลวง','การไฟฟ้าส่วนภูมิภาค','อื่น ๆ'],w:1},{k:'std_o',l:'มาตรฐานอื่น ๆ',w:1,show:i=>(i.std||[]).includes('อื่น ๆ')}]},
+  {h:'ผู้ลงนามฝั่งโรงงาน',f:[{k:'owner_sign',l:'ชื่อผู้ประกอบกิจการโรงงานหรือผู้รับมอบอำนาจ',w:1}]}],
+ dlpw:[
+  {h:'1. สถานประกอบกิจการ',f:[{k:'f_name',l:'ชื่อสถานประกอบกิจการ',w:1},{k:'f_jreg',l:'เลขทะเบียนนิติบุคคล'},{k:'f_biz',l:'ประกอบกิจการ'},{k:'f_owner',l:'ชื่อนายจ้าง/ผู้กระทำการแทน',w:1},
+   {k:'f_addr',l:'ตั้งอยู่เลขที่'},{k:'f_soi',l:'ซอย'},{k:'f_road',l:'ถนน'},{k:'f_tambon',l:'แขวง/ตำบล'},{k:'f_amphoe',l:'เขต/อำเภอ'},{k:'f_prov',l:'จังหวัด'},{k:'f_tel',l:'โทรศัพท์'},
+   {k:'last_date',l:'ตรวจสอบครั้งล่าสุดเมื่อ',t:'date'},{k:'date',l:'ตรวจครั้งนี้ ระหว่างวันที่',t:'date'},{k:'date_to',l:'ถึงวันที่',t:'date'},{k:'days',l:'จำนวน',u:'วัน'}]},
+  {h:'2. ผู้บันทึกผลการตรวจสอบ',eng:1,f:[{k:'eng_title',l:'คำนำหน้า',t:'radio',o:['นาย','นาง','นางสาว']},{k:'eng_name',l:'ชื่อ-นามสกุล',w:1},{k:'jur_name',l:'หรือนิติบุคคล (ชื่อ)',w:1},
+   {k:'eng_pid',l:'เลขบัตรประจำตัวประชาชน'},{k:'jur_reg',l:'เลขทะเบียนนิติบุคคล (ถ้ามี)'},{k:'eng_addr',l:'ที่อยู่เลขที่'},{k:'eng_soi',l:'ซอย'},{k:'eng_road',l:'ถนน'},{k:'eng_tambon',l:'แขวง/ตำบล'},{k:'eng_amphoe',l:'เขต/อำเภอ'},{k:'eng_prov',l:'จังหวัด'},{k:'eng_tel',l:'โทรศัพท์/โทรสาร'},{k:'eng_email',l:'E-mail'},
+   {k:'q',l:'คุณสมบัติผู้บันทึกผล',t:'radio',o:['(1) วิศวกรไฟฟ้า (บุคคล)','(2) นิติบุคคล'],w:1},
+   {k:'eng_lic',l:'เลขทะเบียน กว.'},{k:'eng_level',l:'ระดับ',t:'radio',o:['ภาคี','สามัญ','วุฒิ']},{k:'eng_lic_to',l:'หมดอายุวันที่',t:'date'},
+   {k:'eng_m9',l:'ใบสำคัญ (ตามมาตรา 9) เลขที่',show:i=>i.q!=='(2) นิติบุคคล'},
+   {k:'jur_lic',l:'ใบอนุญาตนิติบุคคล เลขทะเบียน',show:i=>i.q==='(2) นิติบุคคล'},{k:'jur_lic_exp',l:'หมดอายุวันที่',t:'date',show:i=>i.q==='(2) นิติบุคคล'},
+   {k:'jur_m11',l:'ใบอนุญาต (ตามมาตรา 11) เลขที่',show:i=>i.q==='(2) นิติบุคคล'},{k:'jur_m11_exp',l:'หมดอายุวันที่',t:'date',show:i=>i.q==='(2) นิติบุคคล'}]},
+  {h:'3. ข้อมูลทั่วไปของระบบไฟฟ้า',f:GEN},
+  {h:'ผู้ลงนามฝั่งสถานประกอบกิจการ',f:[{k:'owner_sign',l:'ชื่อนายจ้าง/ผู้กระทำการแทน ที่ลงนาม',w:1}]}]
+};
+const PROFILE_F=[{k:'eng_title',l:'คำนำหน้า',t:'radio',o:['นาย','นาง','นางสาว']},{k:'eng_name',l:'ชื่อ-นามสกุล',w:1},{k:'eng_age',l:'อายุ (ปี)'},{k:'eng_job',l:'อาชีพ'},{k:'eng_pid',l:'เลขบัตรประจำตัวประชาชน'},...ADDR('eng_'),{k:'eng_tel',l:'โทรศัพท์'},{k:'eng_email',l:'E-mail'},
+ {k:'eng_level',l:'ระดับใบอนุญาต',t:'radio',o:['ภาคี','สามัญ','วุฒิ'],w:1},{k:'eng_lic',l:'เลขทะเบียน กว.'},{k:'eng_lic_from',l:'ใบอนุญาตตั้งแต่วันที่',t:'date'},{k:'eng_lic_to',l:'หมดอายุวันที่',t:'date'},{k:'eng_m9',l:'ใบสำคัญ ม.9 (กรมสวัสดิการฯ) เลขที่'},
+ {k:'q',l:'ออกเอกสารกรมสวัสดิการฯ ในนาม',t:'radio',o:['(1) วิศวกรไฟฟ้า (บุคคล)','(2) นิติบุคคล'],w:1},
+ {k:'jur_name',l:'ชื่อนิติบุคคล (ถ้ามี)',w:1},{k:'jur_reg',l:'เลขทะเบียนนิติบุคคล'},{k:'jur_lic',l:'ใบอนุญาตนิติบุคคล เลขทะเบียน'},{k:'jur_lic_exp',l:'หมดอายุวันที่',t:'date'},{k:'jur_m11',l:'ใบอนุญาต ม.11 เลขที่'},{k:'jur_m11_exp',l:'หมดอายุวันที่',t:'date'}];
+const PKEYS=PROFILE_F.map(f=>f.k);
+
+/* ====================== storage (db + assets, local fallback) ====================== */
+const S={view:'home',tab:'info',list:[],cur:null,profile:{},dbOK:true,loaded:false,del:null,upl:{}};
+const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}};
+/* IndexedDB: inspections, settings, photos (blobs) — everything stays on this device, works offline */
+let idb;
+const idbOpen=()=>new Promise((ok,no)=>{const r=indexedDB.open('fac-insp',1);r.onupgradeneeded=()=>{const d=r.result;['insp','kv','photos'].forEach(n=>{if(!d.objectStoreNames.contains(n))d.createObjectStore(n)})};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const tx=(st,mode,fn)=>new Promise((ok,no)=>{const t=idb.transaction(st,mode),os=t.objectStore(st);let res;const q=fn(os);if(q)q.onsuccess=()=>res=q.result;t.oncomplete=()=>ok(res);t.onerror=t.onabort=()=>no(t.error)});
+const urls=new Map();
+const Store={
+  async init(){idb=await idbOpen();try{S.persist=await navigator.storage?.persist?.()}catch{}},
+  async subscribe(){S.list=(await tx('insp','readonly',os=>os.getAll()))||[];S.profile=(await tx('kv','readonly',os=>os.get('profile')))||{};S.loaded=true;render()},
+  save:o=>tx('insp','readwrite',os=>os.put(clone(o),o.id)),
+  async remove(id){const o=S.list.find(x=>x.id===id);await tx('insp','readwrite',os=>os.delete(id));if(o)for(const pid of photoIds(o))await Store.delPhoto(pid)},
+  saveProfile:p=>tx('kv','readwrite',os=>os.put(clone(p),'profile')),
+  putPhoto:(id,blob)=>tx('photos','readwrite',os=>os.put(blob,id)),
+  getPhoto:id=>tx('photos','readonly',os=>os.get(id)),
+  async delPhoto(id){if(urls.has(id)){URL.revokeObjectURL(urls.get(id));urls.delete(id)}return tx('photos','readwrite',os=>os.delete(id))}
+};
+const phSrc=id=>urls.get(id)||'';
+function photoIds(o){const ids=(o.gen||[]).map(p=>p.id);Object.values(o.groups||{}).forEach(us=>us.forEach(u=>Object.values(u.it||{}).forEach(r=>(r.ph||[]).forEach(p=>ids.push(p.id)))));return ids}
+async function loadPhotos(o){for(const id of photoIds(o)){if(urls.has(id))continue;const b=await Store.getPhoto(id).catch(()=>null);if(b)urls.set(id,URL.createObjectURL(b))}}
+
+/* save queue: one write at a time per document */
+let svT,saving=false,again=false;
+const markSave=t=>{const e=$('#sv');if(e)e.textContent=t};
+function queueSave(){if(!S.cur)return;markSave('รอบันทึก…');clearTimeout(svT);svT=setTimeout(flush,700)}
+async function flush(){clearTimeout(svT);if(!S.cur)return;if(saving){again=true;return}saving=true;markSave('กำลังบันทึก…');
+  const o=S.cur;o.updated=Date.now();
+  try{await Store.save(o);const i=S.list.findIndex(x=>x.id===o.id);if(i>=0)S.list[i]=clone(o);else S.list.push(clone(o));markSave('บันทึกแล้ว ✓')}catch(e){markSave('บันทึกไม่สำเร็จ');toast(e?.name==='QuotaExceededError'?'พื้นที่ในเครื่องเต็ม ลบงานเก่าหรือสำรองข้อมูลแล้วลบรูป':'บันทึกไม่สำเร็จ จะลองใหม่เมื่อแก้ไขครั้งถัดไป')}
+  saving=false;if(again){again=false;flush()}}
+
+/* ====================== model ====================== */
+function newInsp(type){
+  const p=S.profile||{},info={date:today()};PKEYS.forEach(k=>{if(p[k])info[k]=p[k]});
+  if(type==='dlpw'&&!info.q)info.q='(1) วิศวกรไฟฟ้า (บุคคล)';
+  return{id:uid(),type,created:Date.now(),updated:Date.now(),info,
+    groups:{hv:[{it:{}}],tx:[{n:'1',it:{}}],msb:[{n:'1',it:{}}],lvm:[{it:{}}],sub:[{n:'1',it:{}}],eq:[]},absent:{},
+    sum:{result:'',days:'',general:'',comments:''},sig:{eng:p.sig||''},gen:[]};
+}
+function allItems(o){const out=[];TPL[o.type].forEach(g=>{if(o.absent?.[g.k])return;(o.groups[g.k]||[]).forEach((u,ui)=>g.items.forEach(it=>{const r=u.it?.[it.id]||{};if(it.other&&!r.r&&!r.n&&!(r.ph||[]).length)return;out.push({g,u,ui,it,r})}))});return out}
+function counts(o){const c={ok:0,imp:0,fix:0,na:0,todo:0,total:0};allItems(o).forEach(x=>{c.total++;c[x.r.r||'todo']++});return c}
+const tallyHTML=o=>`<div class="tally" aria-label="ผลรายการตรวจ">${allItems(o).map(x=>`<i class="${x.r.r||''}"></i>`).join('')}</div>`;
+const unitName=(g,u,ui)=>g.rep?(g.named?(u.n||`รายการที่ ${ui+1}`):`${g.unit} ${u.n||ui+1}`):'';
+
+/* ====================== views ====================== */
+const app=$('#app');
+function render(){
+  if(S.view==='home')return renderHome();
+  if(S.view==='profile')return renderProfile();
+  if(S.view==='new')return renderNew();
+  renderInsp();
+}
+function renderHome(){
+  const L=[...S.list].sort((a,b)=>(b.updated||0)-(a.updated||0));
+  const hasProf=!!S.profile?.eng_name;
+  app.innerHTML=`<div class="band"><div class="wrap"><h1>ตรวจไฟฟ้าโรงงาน</h1><p>ติ๊กผลและถ่ายรูปหน้างาน แล้วออกรายงานพร้อมใบรับรองเป็น PDF ได้ทันที ตามแบบกรมโรงงานอุตสาหกรรมและกรมสวัสดิการและคุ้มครองแรงงาน</p>
+   <div class="row" style="margin-top:14px"><button class="btn pri" data-act="new">+ เริ่มตรวจใหม่</button><button class="btn" data-act="profile">ข้อมูลวิศวกร</button></div></div></div><div class="hz"></div>
+   <div class="wrap">
+   ${!hasProf&&S.loaded?`<div class="card" style="margin-top:16px"><b>กรอกข้อมูลวิศวกรครั้งเดียว</b><p class="note" style="margin:4px 0 10px">ชื่อ เลขทะเบียน กว. ที่อยู่ และลายเซ็น จะถูกเติมให้ทุกงานตรวจอัตโนมัติ</p><button class="btn sm" data-act="profile">กรอกข้อมูลวิศวกร</button></div>`:''}
+   <div class="list">${!S.loaded?`<div class="empty">กำลังโหลดรายการ…</div>`:L.length?L.map(o=>{const c=counts(o);return`<div class="card ic">
+     <div class="row" style="justify-content:space-between"><span class="tag ${o.type==='dlpw'?'w':''}">${TYPES[o.type].short}</span><span class="meta">${esc(shDate(o.info?.date))}</span></div>
+     <h3>${esc(o.info?.f_name||'(ยังไม่ระบุชื่อโรงงาน)')}</h3>${tallyHTML(o)}
+     <div class="cnt"><span><i class="dot" style="background:var(--ok)"></i>ใช้ได้ <b>${c.ok}</b></span><span><i class="dot" style="background:var(--imp)"></i>ควรปรับปรุง <b>${c.imp}</b></span><span><i class="dot" style="background:var(--fix)"></i>ต้องแก้ไข <b>${c.fix}</b></span><span class="meta">ยังไม่ตรวจ ${c.todo}</span></div>
+     <div class="row">${S.del===o.id?`<span>ลบงานนี้ถาวร?</span><button class="btn sm danger" data-act="delyes" data-id="${o.id}">ลบ</button><button class="btn sm ghost" data-act="delno">ยกเลิก</button>`:`<button class="btn sm pri" data-act="open" data-id="${o.id}">เปิด</button><button class="btn sm ghost" data-act="dup" data-id="${o.id}">ทำซ้ำสำหรับปีถัดไป</button><button class="btn sm ghost" data-act="del" data-id="${o.id}">ลบ</button>`}</div></div>`}).join(''):`<div class="empty"><p style="font-size:18px;color:var(--ink);margin:0 0 6px"><b>ยังไม่มีงานตรวจ</b></p>กด “เริ่มตรวจใหม่” แล้วเลือกแบบฟอร์มที่ต้องการ</div>`}</div>
+   ${S.loaded?`<div class="card" style="margin-bottom:40px"><b>ข้อมูลเก็บอยู่ในเครื่องนี้</b><p class="note" style="margin:4px 0 10px">งานตรวจ รูปถ่าย และลายเซ็นทั้งหมดบันทึกไว้ในเบราว์เซอร์ของเครื่องนี้ ใช้ได้แม้ไม่มีสัญญาณ ควรสำรองข้อมูลเป็นไฟล์เป็นระยะ เพื่อย้ายไปเครื่องอื่นหรือกันข้อมูลหาย${S.persist===false?' (เบราว์เซอร์นี้ยังไม่ยืนยันการเก็บถาวร แนะนำให้เพิ่มแอปไว้ที่หน้าจอโฮม)':''}</p>
+   <div class="row"><button class="btn sm" data-act="backup">สำรองข้อมูลเป็นไฟล์</button><button class="btn sm ghost" data-act="restore">นำเข้าไฟล์สำรอง</button></div></div>`:''}</div>`;
+}
+function renderNew(){
+  app.innerHTML=`<div class="band"><div class="wrap"><button class="btn sm" data-act="home">‹ กลับ</button><h1 style="margin-top:12px">เลือกแบบฟอร์ม</h1></div></div><div class="hz"></div><div class="wrap list">
+   ${Object.entries(TYPES).map(([k,t])=>`<button class="card ic" style="text-align:left" data-act="create" data-type="${k}"><span class="tag ${k==='dlpw'?'w':''}">${t.short}</span><h3>${esc(t.name)}</h3><span class="meta">${k==='diw'?'ประกาศกระทรวงอุตสาหกรรม พ.ศ. 2567 · ฉบับใหม่ 2568 · หมวด 2.1–2.5':'แบบบันทึกผลฯ ฉบับใหม่ · หมวด 4.1–4.5 · สรุปผลและความเห็น'}</span></button>`).join('')}</div>`;
+}
+function fieldHTML(f,obj,base){
+  if(f.show&&!f.show(obj))return'';
+  const v=obj[f.k],k=base+f.k,id='x_'+k.replace(/\W/g,'_');
+  let inner;
+  if(f.t==='radio'||f.t==='multi'){const arr=f.t==='multi'?(v||[]):[v];
+    inner=`<div class="chips">${f.o.map(o=>`<button type="button" class="chip ${arr.includes(o)?'on':''}" data-act="pick" data-k="${esc(k)}" data-v="${esc(o)}" ${f.t==='multi'?'data-multi="1"':''}>${esc(o)}</button>`).join('')}</div>`;
+    if(f.o.includes('อื่น ๆ')&&arr.includes('อื่น ๆ'))inner+=`<input id="${id}_o" data-k="${esc(k)}_o" value="${esc(obj[f.k+'_o'])}" placeholder="ระบุ">`;
+  }else{const inp=`<input id="${id}" data-k="${esc(k)}" ${f.t==='date'?'type="date"':''} value="${esc(v)}" ${f.u&&!/[ก-๙]/.test(f.u+'x')?'inputmode="decimal"':''}>`;
+    inner=f.u?`<div class="u">${inp}<span>${esc(f.u)}</span></div>`:inp}
+  return`<div class="fld ${f.w?'wide':''}">${f.l?`<label for="${id}">${esc(f.l)}</label>`:''}${inner}</div>`;
+}
+function renderProfile(){
+  const p=S.profile;
+  app.innerHTML=`<div class="top"><div class="wrap"><div class="tb"><button class="btn sm" data-act="home">‹ กลับ</button><span class="t">ข้อมูลวิศวกร</span><span class="sv" id="sv"></span></div></div></div>
+   <div class="wrap sec"><p class="note">ข้อมูลนี้จะถูกเติมให้อัตโนมัติทุกครั้งที่เริ่มงานตรวจใหม่ แก้ไขเฉพาะงานได้ในแท็บข้อมูลของงานนั้น</p>
+   <div class="grid">${PROFILE_F.map(f=>fieldHTML(f,p,'P:')).join('')}</div>
+   <h2 style="font-size:18px;margin:22px 0 8px">ลายเซ็นวิศวกร</h2><div class="sig" data-act="sign" data-k="P:sig" role="button">${p.sig?`<img src="${esc(p.sig)}" alt="ลายเซ็น">`:'<span>แตะเพื่อเซ็นชื่อ</span>'}</div>
+   <p class="note">ลายเซ็นนี้จะใส่ในรายงานให้อัตโนมัติ เปลี่ยนหรือลบได้ในแต่ละงาน</p></div>`;
+}
+let pT;function saveProfileSoon(){markSave('รอบันทึก…');clearTimeout(pT);pT=setTimeout(async()=>{try{await Store.saveProfile(S.profile);markSave('บันทึกแล้ว ✓')}catch{markSave('บันทึกไม่สำเร็จ')}},700)}
+
+function renderInsp(){
+  const o=S.cur,c=counts(o),pct=c.total?Math.round((c.total-c.todo)/c.total*100):0;
+  const tabs=[['info','ข้อมูล'],['check','รายการตรวจ'],['sum','สรุป/ลงนาม'],['rep','รายงาน PDF']];
+  app.innerHTML=`<div class="top"><div class="wrap"><div class="tb"><button class="btn sm" data-act="home" aria-label="กลับ">‹</button><span class="t">${esc(o.info.f_name||TYPES[o.type].short)} · ${pct}%</span><span class="sv" id="sv">${S.dbOK?'บันทึกแล้ว ✓':'บันทึกในเครื่องนี้'}</span></div>
+   ${tallyHTML(o)}<div class="tabs">${tabs.map(([k,l])=>`<button class="${S.tab===k?'on':''}" data-act="tab" data-tab="${k}">${l}</button>`).join('')}</div></div></div>
+   <div class="wrap" id="tabc"></div>`;
+  renderTab();
+}
+function refreshTop(){const o=S.cur,c=counts(o),pct=c.total?Math.round((c.total-c.todo)/c.total*100):0;const t=$('.top .t');if(t)t.textContent=`${o.info.f_name||TYPES[o.type].short} · ${pct}%`;const ta=$('.top .tally');if(ta)ta.outerHTML=tallyHTML(o)}
+function renderTab(){
+  const o=S.cur,el=$('#tabc');if(!el)return;
+  if(S.tab==='info'){
+    el.innerHTML=INFO[o.type].map(s=>`<div class="sec"><h2>${esc(s.h)}</h2><div class="grid">${s.f.map(f=>fieldHTML(f,o.info,'info.')).join('')}</div>${s.eng?`<div class="row" style="margin-top:10px"><button class="btn sm ghost" data-act="fillprof">เติมจากข้อมูลวิศวกร</button><button class="btn sm ghost" data-act="saveprof">บันทึกเป็นข้อมูลวิศวกรเริ่มต้น</button></div>`:''}</div>`).join('')+
+    `<div class="sec"><h2>ภาพรวมสถานที่</h2><p class="note">รูปหน้าโรงงาน ห้องไฟฟ้า หรือป้ายชื่อ จะอยู่ในภาคผนวกรูปถ่าย พร้อมคำบรรยายที่พิมพ์ไว้</p>
+     <div class="list" style="padding-block:6px">${(o.gen||[]).map((p,i)=>`<div class="row" style="flex-wrap:nowrap"><button class="ph" data-act="viewph" data-path="gen" data-i="${i}"><img src="${esc(phSrc(p.id))}" alt=""></button><input data-k="gen.${i}.cap" value="${esc(p.cap)}" placeholder="คำบรรยายรูป"></div>`).join('')}
+     ${uplHTML('gen')}<div class="row"><button class="btn sm" data-act="addph" data-path="gen" data-src="cam">ถ่ายรูป</button><button class="btn sm ghost" data-act="addph" data-path="gen" data-src="lib">เลือกจากคลังภาพ</button></div></div></div>`;
+  }else if(S.tab==='check'){
+    el.innerHTML=`<div class="sec"><p class="note">แตะผลของแต่ละข้อ แตะหัวข้อย่อยเพื่อใส่ลงช่องความเห็น หมวดที่โรงงานไม่มีให้กด “ไม่มีในโรงงานนี้”</p>${TPL[o.type].map(g=>groupHTML(g)).join('')}</div>`;
+  }else if(S.tab==='sum'){el.innerHTML=sumHTML()}
+  else{el.innerHTML=repTabHTML();buildPreview()}
+}
+function groupHTML(g){
+  const o=S.cur,abs=o.absent?.[g.k],units=o.groups[g.k]||[];
+  return`<div class="grp" id="g-${g.k}"><div class="gh"><h3>${esc(g.title)}</h3><button class="chip ${abs?'on':''}" data-act="absent" data-g="${g.k}">ไม่มีในโรงงานนี้</button></div>
+   ${abs?'':units.map((u,ui)=>`<div class="unit"><div class="uh">${g.rep?`<b>${esc(g.unit)}</b><input style="width:${g.named?'220px':'80px'}" data-k="groups.${g.k}.${ui}.n" value="${esc(u.n)}" ${g.named?'placeholder="เช่น มอเตอร์ปั๊มน้ำ"':''}>`:''}
+     <span style="flex:1"></span><button class="btn sm ghost" data-act="allok" data-g="${g.k}" data-u="${ui}">ข้อที่ว่าง = ใช้ได้</button>${g.rep?(S.delU===g.k+ui?`<button class="btn sm danger" data-act="rmunityes" data-g="${g.k}" data-u="${ui}">ยืนยันลบ</button>`:`<button class="btn sm ghost" data-act="rmunit" data-g="${g.k}" data-u="${ui}">ลบ</button>`):''}</div>
+     ${g.uf?`<div class="vals">${g.uf.map(f=>fieldHTML(f,u,`groups.${g.k}.${ui}.`)).join('')}</div>`:''}
+     <div>${g.items.map(it=>itemHTML(g,ui,it)).join('')}</div></div>`).join('')}
+   ${!abs&&g.rep?`<div class="unit"><button class="btn sm" data-act="addunit" data-g="${g.k}">+ เพิ่ม${g.named?'บริภัณฑ์ไฟฟ้า':esc(g.unit.replace('ที่',''))}</button>${g.k==='sub'?'<span class="note"> แบบฟอร์มกำหนด 1 ชุดต่อ 1 แผงย่อย</span>':''}</div>`:''}</div>`;
+}
+function itemHTML(g,ui,it){
+  const u=S.cur.groups[g.k][ui],r=u.it?.[it.id]||{},base=`groups.${g.k}.${ui}.it.${it.id}.`,key=`${g.k}|${ui}|${it.id}`;
+  const lab=it.l.replace('{n}',u.n||ui+1);
+  return`<div class="it ${r.r||''}" id="it-${g.k}-${ui}-${it.id}"><div class="ith"><span class="c">${it.c}</span><span class="l">${esc(lab)}</span></div>
+   ${it.s?`<div class="subs">${it.s.map(s=>`<button type="button" data-act="sub" data-key="${key}" data-v="${esc(s)}">${esc(s)}</button>`).join('')}</div>`:''}
+   ${it.f?`<div class="vals">${it.f.map(f=>fieldHTML(f,r.v||{},base+'v.')).join('')}</div>`:''}
+   <div class="st">${['ok','imp','fix','na'].map(s=>`<button type="button" class="${s} ${r.r===s?'on':''}" data-act="st" data-key="${key}" data-v="${s}">${ST[s]}</button>`).join('')}</div>
+   <textarea data-k="${base}n" placeholder="คำแนะนำ/ความเห็น${it.other?' (ระบุรายการอื่น ๆ)':''}" rows="2">${esc(r.n)}</textarea>
+   <div class="phs">${(r.ph||[]).map((p,i)=>`<button class="ph" data-act="viewph" data-path="${base}ph" data-i="${i}"><img src="${esc(phSrc(p.id))}" alt="รูป ${i+1}"></button>`).join('')}${uplHTML(base+'ph')}
+   <button class="addph" data-act="addph" data-path="${base}ph" data-src="cam">📷<br>ถ่ายรูป</button><button class="addph" data-act="addph" data-path="${base}ph" data-src="lib">เลือก<br>จากคลัง</button></div></div>`;
+}
+const uplHTML=path=>(S.upl[path]||[]).map(u=>`<span class="ph up"><img src="${u}" alt=""></span>`).join('');
+function rerenderItem(key){const [gk,ui,id]=key.split('|');const g=TPL[S.cur.type].find(x=>x.k===gk),it=g.items.find(x=>x.id===id);const el=document.getElementById(`it-${gk}-${ui}-${id}`);if(el)el.outerHTML=itemHTML(g,+ui,it);refreshTop()}
+function rerenderPath(path){if(path==='gen'){if(S.tab==='info')renderTab();return}const m=/^groups\.(\w+)\.(\d+)\.it\.(\w+)\./.exec(path);if(m&&S.tab==='check')rerenderItem(`${m[1]}|${m[2]}|${m[3]}`)}
+
+function sumHTML(){
+  const o=S.cur,c=counts(o),W=o.type==='dlpw',q2=o.info.q==='(2) นิติบุคคล';
+  const sug=c.fix>0?'fix':'ok';
+  const sigBox=(k,l,n)=>`<div><div class="lab">${l}</div><div class="sig" data-act="sign" data-k="sig.${k}" role="button">${o.sig?.[k]?`<img src="${esc(o.sig[k])}" alt="ลายเซ็น">`:'<span>แตะเพื่อเซ็นชื่อ</span>'}</div><div class="note">${esc(n||'')}</div></div>`;
+  return`<div class="sec"><h2>ผลการตรวจ</h2><div class="stat"><div><b style="color:var(--ok)">${c.ok}</b><span>ใช้ได้</span></div><div><b style="color:var(--imp)">${c.imp}</b><span>ควรปรับปรุง</span></div><div><b style="color:var(--fix)">${c.fix}</b><span>ต้องแก้ไข</span></div><div><b>${c.todo}</b><span>ยังไม่ตรวจ</span></div></div>
+   ${c.todo?`<p class="warn" style="margin-top:12px">ยังมี ${c.todo} ข้อที่ยังไม่ได้เลือกผล <button class="btn sm ghost" data-act="tab" data-tab="check">ไปที่รายการตรวจ</button></p>`:''}</div>
+   <div class="sec"><h2>${W?'5. สรุปผลการตรวจสอบ':'สรุปการประเมินสภาพการตรวจทั้งหมด'}</h2>
+   <div class="chips"><button class="chip ${o.sum.result==='ok'?'on':''}" data-act="pick" data-k="sum.result" data-v="ok">ใช้งานได้</button><button class="chip ${o.sum.result==='fix'?'on':''}" data-act="pick" data-k="sum.result" data-v="fix">ใช้งานได้ แต่ต้องแก้ไขภายในกำหนด</button></div>
+   ${o.sum.result==='fix'?`<div class="fld" style="margin-top:10px;max-width:220px"><label for="x_days">แก้ไขให้เสร็จภายใน</label><div class="u"><input id="x_days" data-k="sum.days" inputmode="numeric" value="${esc(o.sum.days)}"><span>วัน</span></div></div>`:''}
+   ${o.sum.result&&o.sum.result!==sug?`<p class="warn" style="margin-top:10px">${sug==='fix'?`มี ${c.fix} ข้อที่ “ต้องแก้ไข” แต่เลือกสรุปว่าใช้งานได้`:'ไม่มีข้อที่ต้องแก้ไข แต่เลือกสรุปว่าต้องแก้ไข'} ตรวจสอบอีกครั้งก่อนลงนาม</p>`:''}
+   ${!o.sum.result?`<p class="note">แนะนำ: ${sug==='fix'?'ใช้งานได้ แต่ต้องแก้ไข (พบข้อต้องแก้ไข '+c.fix+' ข้อ)':'ใช้งานได้'}</p>`:''}
+   ${W?'':`<div class="fld" style="margin-top:14px"><label for="x_gen">สภาพโดยทั่วไปของการติดตั้งอุปกรณ์</label><textarea id="x_gen" data-k="sum.general" rows="4">${esc(o.sum.general)}</textarea></div>`}
+   <div class="fld" style="margin-top:14px"><label for="x_com">${W?'6. ความเห็นและข้อเสนอแนะ':'ความเห็นและข้อเสนอแนะ (พิมพ์ในหน้ารายการข้อบกพร่อง)'}</label><textarea id="x_com" data-k="sum.comments" rows="6">${esc(o.sum.comments)}</textarea></div>
+   <div class="row" style="margin-top:8px"><button class="btn sm ghost" data-act="autocom">เขียนความเห็นจากข้อที่ต้องปรับปรุง/แก้ไข</button></div></div>
+   <div class="sec"><h2>ลงนาม</h2><div class="sigs">
+   ${W&&q2?sigBox('jur','นิติบุคคล (ม.11) / ผู้กระทำการแทน',o.info.jur_name):''}
+   ${sigBox('eng',W?(q2?'บุคลากรวิศวกร ผู้ทดสอบ':'ผู้ทดสอบ (ม.9)'):'วิศวกรผู้ตรวจสอบ',o.info.eng_name)}
+   ${sigBox('owner',W?'นายจ้าง/ผู้กระทำการแทน':'ผู้ประกอบกิจการโรงงานหรือผู้รับมอบอำนาจ',o.info.owner_sign||o.info.f_owner)}</div>
+   <div class="grid" style="margin-top:12px"><div class="fld"><label for="x_sd">วันที่ลงนาม</label><input id="x_sd" type="date" data-k="sum.sign_date" value="${esc(o.sum.sign_date||o.info.date_to||o.info.date||'')}"></div></div>
+   <p class="note">ให้ผู้ประกอบกิจการเซ็นบนมือถือเครื่องนี้ได้เลย หรือเว้นไว้ให้เซ็นบนกระดาษหลังพิมพ์</p>
+   <button class="btn pri" style="margin-top:8px" data-act="tab" data-tab="rep">ไปออกรายงาน PDF ›</button></div>`;
+}
+function repTabHTML(){
+  const o=S.cur,n=allItems(o).reduce((a,x)=>a+(x.r.ph||[]).length,0)+(o.gen||[]).length;
+  const opt=o.rep||{def:true,photos:true};
+  return`<div class="sec"><h2>รายงานและใบรับรอง</h2><p class="note">${esc(TYPES[o.type].name)} ตามด้วย${opt.def?'รายการข้อบกพร่อง':''}${opt.def&&opt.photos?' และ':''}${opt.photos?`ภาคผนวกรูปถ่าย (${n} รูป)`:''}</p>
+   <div class="chips" style="margin:10px 0"><button class="chip ${opt.def?'on':''}" data-act="ropt" data-v="def">รายการข้อบกพร่องและข้อเสนอแนะ</button><button class="chip ${opt.photos?'on':''}" data-act="ropt" data-v="photos">ภาคผนวกรูปถ่าย</button></div>
+   <div class="row"><button class="btn pri" data-act="pdf" id="pdfb">สร้างและดาวน์โหลด PDF</button><button class="btn" data-act="share" id="pdfsh" hidden>แชร์ไฟล์ (LINE/อีเมล)</button><span class="note" id="pdfs"></span></div>
+   <div class="bar" style="margin-top:10px" hidden id="pdfbar"><i></i></div></div><div class="prev" id="prev"><div class="empty">กำลังจัดหน้า…</div></div>`;
+}
+
+/* ====================== report builder ====================== */
+const F=(v,c='')=>`<span class="f ${c}">${esc(v)||'&nbsp;'}</span>`;
+const CB=on=>`<span class="cb ${on?'on':''}"></span>`;
+const L=(cls,...parts)=>`<div class="ln ${cls} ${parts.some(p=>typeof p!=='string')?'':'tx'}">${parts.map(p=>typeof p==='string'?`<span class="lb">${p}</span>`:`<span class="fl" style="flex:${p.g??1} 1 ${p.w||40}px">${esc(p.v)||'&nbsp;'}</span>`).join('')}</div>`;
+const V=(v,w,g)=>({v,w,g});
+const OP=(on,t)=>`<span class="op">${CB(on)}${t}</span>`;
+function fieldsReport(fs,v){
+  return fs.map(f=>{const x=v[f.k];
+    if(f.t==='radio'||f.t==='multi'){const arr=f.t==='multi'?(x||[]):[x];return`<div class="ln wr">${f.l?`<span class="lb">${esc(f.l)}</span>`:''}${f.o.map(o=>OP(arr.includes(o),esc(o))).join('')}</div>`+(f.o.includes('อื่น ๆ')&&arr.includes('อื่น ๆ')?L('','ระบุ',V(v[f.k+'_o'])):'')}
+    return f.u?L('',esc(f.l),V(x),esc(f.u)):L('',esc(f.l),V(x))}).join('');
+}
+function photoIndex(o){const list=[];TPL[o.type].forEach(g=>{if(o.absent?.[g.k])return;(o.groups[g.k]||[]).forEach((u,ui)=>g.items.forEach(it=>{const r=u.it?.[it.id];(r?.ph||[]).forEach(p=>list.push({id:p.id,g,u,ui,it,r}))}))});(o.gen||[]).forEach(p=>list.push({id:p.id,gen:1,cap:p.cap}));return list}
+function blocks(o){
+  const I=o.info,W=o.type==='dlpw',B=[],add=(html,extra={})=>B.push({html,...extra});
+  const photos=photoIndex(o);let pn=0;const pref=new Map();photos.forEach(p=>{pn++;const k=p.gen?'gen':`${p.g.k}|${p.ui}|${p.it.id}`;if(!pref.has(k))pref.set(k,[]);pref.get(k).push(pn)});
+  const engFull=(I.eng_title&&W?I.eng_title:'')+(I.eng_name||'');
+  const sigImg=k=>o.sig?.[k]?`<img src="${esc(o.sig[k])}">`:'';
+  const sd=o.sum.sign_date||I.date_to||I.date;
+  const sigCol=(k,name,role,date,head='')=>`<div class="sg">${head?`<div class="sgh">${head}</div>`:''}<div class="sgi">${sigImg(k)}</div>${L('','ลงชื่อ',V(''))}${L('','(',V(name),')')}<div class="c">${role}</div>${L('','วันที่',V(date))}</div>`;
+  if(!W){
+    add(`<div class="rt">กรมโรงงานอุตสาหกรรม<br>กระทรวงอุตสาหกรรม</div><h4 style="margin:18px 0 16px">แบบรายงานการตรวจสอบและรับรองความปลอดภัยของระบบไฟฟ้าในโรงงาน</h4>
+     ${L('i1','ข้าพเจ้า',V(I.eng_name,200,3),'อายุ',V(I.eng_age,50,0),'ปี อาชีพ',V(I.eng_job,100,1))}
+     ${L('','อยู่บ้านเลขที่',V(I.eng_addr),'หมู่ที่',V(I.eng_moo,40,0),'ตรอก/ซอย',V(I.eng_soi),'ถนน',V(I.eng_road))}
+     ${L('','ตำบล/แขวง',V(I.eng_tambon),'อำเภอ/เขต',V(I.eng_amphoe),'จังหวัด',V(I.eng_prov))}
+     ${L('','โทรศัพท์',V(I.eng_tel,150),'ได้รับใบอนุญาตเป็นผู้ประกอบวิชาชีพวิศวกรรมควบคุม')}
+     ${L('','ระดับ',V(I.eng_level,90),'วิศวกร สาขาวิศวกรรมไฟฟ้า แขนงไฟฟ้ากำลัง ตามกฎหมายว่าด้วยวิศวกร')}
+     ${L('','เลขทะเบียน',V(I.eng_lic,150),'ตั้งแต่วันที่',V(thDate(I.eng_lic_from),130),'ถึงวันที่',V(thDate(I.eng_lic_to),130))}
+     ${L('','และไม่อยู่ในระหว่างถูกสั่งพักใช้หรือเพิกถอนใบอนุญาตดังกล่าว พร้อมกันนี้ได้แนบสำเนาใบอนุญาตมาด้วยแล้ว')}<div class="gap"></div>
+     ${L('i1','ข้าพเจ้าได้ตรวจสอบระบบไฟฟ้าของโรงงานชื่อ',V(I.f_name))}
+     ${L('','ชื่อผู้ประกอบกิจการโรงงาน',V(I.f_owner))}
+     ${L('','ประกอบกิจการ',V(I.f_biz))}
+     ${L('','ทะเบียนโรงงานเลขที่',V(I.f_reg))}
+     ${L('','ตั้งอยู่เลขที่',V(I.f_addr),'หมู่ที่',V(I.f_moo,40,0),'ตรอก/ซอย',V(I.f_soi),'ถนน',V(I.f_road))}
+     ${L('','ตำบล/แขวง',V(I.f_tambon),'อำเภอ/เขต',V(I.f_amphoe),'จังหวัด',V(I.f_prov))}
+     ${L('','โทรศัพท์',V(I.f_tel),'เมื่อวันที่',V(thDate(I.date),160))}<div class="gap"></div>
+     <p class="ind">ข้าพเจ้าขอรับรองว่าได้ตรวจสอบระบบไฟฟ้าของโรงงานรายนี้แล้ว โดยมีสรุปผลการตรวจสอบ ทั้งนี้ ต้องมีการใช้งานอย่างถูกวิธีและมีการบำรุงรักษาตามหลักวิชาการ ข้าพเจ้าจึงลงลายมือชื่อไว้เป็นหลักฐาน</p><div class="gap"></div><div class="gap"></div>
+     <div class="sgr">${sigCol('owner',I.owner_sign||I.f_owner,'ผู้ประกอบกิจการโรงงานหรือผู้รับมอบอำนาจ',shDate(sd))}${sigCol('eng',I.eng_name,'วิศวกรผู้ตรวจสอบ',shDate(sd))}</div>
+     <div class="gap"></div><div class="gap"></div>
+     <div class="nt"><span><u><b>หมายเหตุ</b></u></span><div><div class="hg">๑. วิศวกรผู้ตรวจสอบต้องเป็นผู้ได้รับใบอนุญาตเป็นผู้ประกอบวิชาชีพวิศวกรรมควบคุม สาขาวิศวกรรมไฟฟ้า แขนงไฟฟ้ากำลัง ตามกฎหมายว่าด้วยวิศวกร</div><div class="hg">๒. ใช้เอกสารรับรองฉบับนี้ ๑ ฉบับ ต่อ ๑ ทะเบียนโรงงาน</div></div></div>`);
+    B.push({brk:1});
+    add(`<div class="box"><h4>๑. ข้อมูลทั่วไป</h4>
+     ${L('','๑.๑ ระบบไฟฟ้าที่ใช้ในโรงงาน',V(I.g_v,90),'โวลต์',V(I.g_ph),'เฟส',V(I.g_w),'สาย')}
+     ${L('','๑.๒ ขนาดเครื่องวัดหน่วยไฟฟ้า',V(I.m_a),'แอมแปร์',V(I.m_v),'โวลต์',V(I.m_ph),'เฟส',V(I.m_w),'สาย')}
+     ${L('i1','หมายเลขเครื่องวัด',V(I.m_no))}
+     ${L('','๑.๓ หม้อแปลงกำลังที่ติดตั้งของโรงงาน (ถ้ามี)')}
+     ${L('i1','จำนวน',V(I.tx_n),'ลูก','รวม',V(I.tx_kva),'เควีเอ')}
+     ${L('','๑.๔ เครื่องกำเนิดไฟฟ้าสำรอง (ถ้ามี)')}
+     ${L('i1','จำนวน',V(I.gen_n),'เครื่อง','รวม',V(I.gen_kva),'เควีเอ/กิโลวัตต์')}
+     ${L('','๑.๕ ปริมาณการใช้พลังไฟฟ้าสูงสุดในรอบ ๑๒ เดือนที่ผ่านมา',V(I.peak_kw),'กิโลวัตต์')}
+     ${L('','๑.๖ ผู้รับผิดชอบระบบไฟฟ้าโรงงาน')}
+     ${L('i1','๑.',V(I.r1_name,200,3),'ตำแหน่ง',V(I.r1_pos,100,2))}
+     ${L('i1','๒.',V(I.r2_name,200,3),'ตำแหน่ง',V(I.r2_pos,100,2))}
+     ${L('','๑.๗ แบบการติดตั้งระบบไฟฟ้าจริง (As built Drawing)')}
+     ${L('i1',OP(I.asb==='มี','มี'))}
+     ${L('i1',OP(I.asb==='ไม่มี','ไม่มี'))}
+     ${L('i2','เหตุผล',V(I.asb==='ไม่มี'?I.asb_why:''))}
+     ${L('','๑.๘ มีการเดินสายและติดตั้งอุปกรณ์ไฟฟ้าอยู่ในบริเวณอันตราย')}
+     ${L('i1',OP(I.haz==='มี','มี')+OP(I.haz==='ไม่มี','ไม่มี'))}
+     ${L('i1','ตามแบบแปลนที่แนบ')}
+     ${L('','๑.๙ มาตรฐานอ้างอิงที่ใช้ในการตรวจสอบ')}
+     ${['สมาคมวิศวกรรมสถานแห่งประเทศไทย ในพระบรมราชูปถัมภ์','การไฟฟ้านครหลวง','การไฟฟ้าส่วนภูมิภาค'].map(s=>L('i1',OP((I.std||[]).includes(s),s))).join('')}
+     ${L('i1',OP((I.std||[]).includes('อื่น ๆ'),'อื่น ๆ'),V(I.std_o))}
+     ${L('i1','หมายเหตุ : มาตรฐานอ้างอิงอื่น ๆ จะต้องเป็นมาตรฐานที่ทางกรมโรงงานอุตสาหกรรมยอมรับ')}</div>`);
+    B.push({brk:1});add(`<h4>๒. รายการตรวจสอบ</h4>`);
+  }else{
+    const q2=I.q==='(2) นิติบุคคล';
+    add(`<h4 style="margin-bottom:14px">บันทึกผลการตรวจสอบและรับรองระบบไฟฟ้าและบริภัณฑ์ไฟฟ้า</h4>
+     ${L('','๑. ผู้ตรวจสอบได้ดำเนินการตรวจสอบ บันทึกผลการตรวจสอบและรับรองระบบไฟฟ้าและบริภัณฑ์ไฟฟ้า')}
+     ${L('i1','ชื่อสถานประกอบกิจการ',V(I.f_name))}
+     ${L('','เลขทะเบียนนิติบุคคล',V(I.f_jreg),'ประกอบกิจการ',V(I.f_biz))}
+     ${L('','ชื่อนายจ้าง/ผู้กระทำการแทน',V(I.f_owner))}
+     ${L('','สถานประกอบกิจการตั้งอยู่เลขที่',V(I.f_addr),'ซอย',V(I.f_soi),'ถนน',V(I.f_road))}
+     ${L('','แขวง/ตำบล',V(I.f_tambon),'เขต/อำเภอ',V(I.f_amphoe))}
+     ${L('','จังหวัด',V(I.f_prov),'โทรศัพท์',V(I.f_tel))}
+     ${L('','ตรวจสอบครั้งล่าสุดเมื่อวันที่',V(thDate(I.last_date)))}
+     ${L('','โดยครั้งนี้เป็นการตรวจสอบและรับรองระบบไฟฟ้าและบริภัณฑ์ไฟฟ้า')}
+     ${L('','ระหว่างวันที่',V(thDate(I.date)),'ถึงวันที่',V(thDate(I.date_to||I.date)),'จำนวน',V(I.days||daysBetween(I.date,I.date_to),50,0),'วัน')}<div class="gap"></div>
+     ${L('','๒. ข้อมูลของผู้บันทึกผลการตรวจสอบและรับรองระบบไฟฟ้าและบริภัณฑ์ไฟฟ้าประกอบด้วย')}
+     ${L('i1','ข้าพเจ้า นาย/นาง/นางสาว',V(engFull))}
+     ${L('','หรือนิติบุคคล (ชื่อ)',V(I.jur_name))}
+     ${L('','หมายเลขบัตรประจำตัวประชาชน/เลขทะเบียนนิติบุคคล เลขที่',V(q2?I.jur_reg:I.eng_pid))}
+     ${L('','ที่อยู่เลขที่',V(I.eng_addr),'ซอย',V(I.eng_soi),'ถนน',V(I.eng_road))}
+     ${L('','แขวง/ตำบล',V(I.eng_tambon),'เขต/อำเภอ',V(I.eng_amphoe))}
+     ${L('','จังหวัด',V(I.eng_prov),'โทรศัพท์/โทรสาร',V(I.eng_tel))}
+     ${L('','E-mail',V(I.eng_email))}
+`);
+    add(`${L('i1','ผู้บันทึกผลการตรวจสอบและรับรองระบบไฟฟ้าและบริภัณฑ์ไฟฟ้ามีคุณสมบัติอย่างหนึ่งอย่างใด ดังนี้')}
+     <div class="hg2">${CB(!q2)}(๑) รับใบอนุญาตประกอบวิชาชีพวิศวกรรมควบคุม สาขาวิศวกรรมไฟฟ้า ตามกฎหมายว่าด้วยวิศวกร</div>
+     ${L('','เลขทะเบียน',V(q2?'':I.eng_lic),'ระดับ',V(q2?'':I.eng_level),'หมดอายุวันที่',V(q2?'':thDate(I.eng_lic_to)))}
+     ${L('','และใบสำคัญ (ตามมาตรา ๙) เลขที่',V(q2?'':I.eng_m9))}
+     ${L('','ซึ่งไม่ได้อยู่ระหว่างถูกสั่งพักใช้ใบอนุญาตหรือถูกเพิกถอนใบอนุญาต')}
+     <div class="hg2">${CB(q2)}(๒) รับใบอนุญาตประกอบวิชาชีพวิศวกรรมควบคุม ประเภทนิติบุคคล ตามกฎหมายว่าด้วยวิศวกร</div>
+     ${L('','เลขทะเบียน',V(q2?I.jur_lic:'',200,2),'หมดอายุวันที่',V(q2?thDate(I.jur_lic_exp):''))}
+     ${L('','และใบอนุญาต (ตามมาตรา ๑๑) เลขที่',V(q2?I.jur_m11:''))}
+     ${L('','หมดอายุวันที่',V(q2?thDate(I.jur_m11_exp):''))}
+     ${L('','ซึ่งไม่ได้อยู่ระหว่างถูกสั่งพักใช้ใบอนุญาตหรือถูกเพิกถอนใบอนุญาต โดยมีบุคลากรที่ได้รับอนุญาตประกอบวิชาชีพวิศวกรรมควบคุม ตามกฎหมายว่าด้วยวิศวกร และไม่ได้อยู่ระหว่างถูกสั่งพักใช้ใบอนุญาตหรือถูกเพิกถอนใบอนุญาต เป็นผู้ทำการทดสอบ')}
+     ${L('','ชื่อ',V(q2?engFull:''))}
+     ${L('','เลขทะเบียน',V(q2?I.eng_lic:''),'ระดับ',V(q2?I.eng_level:''),'หมดอายุวันที่',V(q2?thDate(I.eng_lic_to):''))}
+     ${L('','หมายเลขบัตรประจำตัวประชาชน',V(q2?I.eng_pid:''))}`);
+    B.push({brk:1});
+    add(`${L('','๓. ข้อมูลทั่วไปของระบบไฟฟ้าและที่เกี่ยวข้อง')}
+     ${L('i1','- ระบบไฟฟ้าที่ใช้ในสถานประกอบกิจการ',V(I.g_v,90),'โวลต์',V(I.g_ph),'เฟส',V(I.g_w),'สาย')}
+     ${L('i1','- ขนาดเครื่องวัดหน่วยไฟฟ้า',V(I.m_a),'แอมแปร์',V(I.m_v),'โวลต์',V(I.m_ph),'เฟส',V(I.m_w),'สาย')}
+     ${L('i2','หมายเลขเครื่องวัด',V(I.m_no))}
+     ${L('i1','- ปริมาณการใช้พลังไฟฟ้าสูงสุดในรอบ ๑๒ เดือน ที่ผ่านมา',V(I.peak_kw),'กิโลวัตต์')}
+     ${L('i1','- หม้อแปลงกำลัง จำนวน',V(I.tx_n),'เครื่อง รวม',V(I.tx_kva),'kVA')}
+     ${L('i1','- เครื่องกำเนิดไฟฟ้า/เครื่องกำเนิดไฟฟ้าสำรอง จำนวน',V(I.gen_n),'เครื่อง รวม',V(I.gen_kva),'kVA')}
+     ${L('i1','- ผู้รับผิดชอบระบบไฟฟ้า')}
+     ${L('i2','๑)',V(I.r1_name,200,3),'ตำแหน่ง',V(I.r1_pos,100,2))}
+     ${L('i2','๒)',V(I.r2_name,200,3),'ตำแหน่ง',V(I.r2_pos,100,2))}
+     ${L('i1','- แบบการติดตั้งระบบไฟฟ้าจริง (As built Drawing)')}
+     ${L('i2',OP(I.asb==='มี','มี')+OP(I.asb==='ไม่มี','ไม่มี'),'เหตุผล',V(I.asb==='ไม่มี'?I.asb_why:''))}<div class="gap"></div>
+     ${L('','๔. รายงานผลการตรวจสอบและบำรุงรักษาระบบไฟฟ้าและบริภัณฑ์ไฟฟ้า')}`);
+  }
+  const head=`<tr><th style="width:14%">อุปกรณ์</th><th style="width:39%">รายการตรวจสอบ</th><th style="width:8%">ใช้ได้</th><th style="width:10%">ควร<br>ปรับปรุง</th><th style="width:9%">ต้อง<br>แก้ไข</th><th>คำแนะนำ/<br>ความเห็น</th></tr>`;
+  let lastCol='';
+  TPL[o.type].forEach(g=>{
+    const units=o.absent?.[g.k]?[null]:[...(o.groups[g.k]||[])];
+    if(!units.length)units.push(null);
+    units.forEach((u,ui)=>{
+      g.items.forEach((it,ii)=>{
+        const col=g.col!==lastCol?g.col:'';lastCol=g.col;
+        const r=u?.it?.[it.id]||{};const lab=it.l.replace('{n}',u?(u.n||ui+1):'');
+        let body=`<b>${th(it.c)}</b> ${esc(lab)}`;
+        if(ii===0&&g.uf&&u)body=g.uf.map(f=>L('',esc(f.l),V(u[f.k]))).join('')+body;
+        if(ii===0&&g.named)body=L('','ชื่อบริภัณฑ์ไฟฟ้า',V(u?.n))+body;
+        if(ii===0&&g.k==='sub'&&u)body=L('',`<b>${th(g.title.split(' ')[0])}</b> แผงย่อยที่`,V(u.n))+body;
+        if(ii===0&&g.k==='lvm')body=`<div><b>${th(g.title.split(' ')[0])}</b> วงจรเมน (Main Circuit)</div>`+body;
+        if(it.f&&u)body+=`<div style="padding-left:16px">${fieldsReport(it.f,r.v||{})}</div>`;
+        if(it.s)body+=`<div style="padding-left:16px">${it.s.map(s=>'- '+esc(s)).join('<br>')}</div>`;
+        if(!u&&ii===0)body+=`<div><i>(ไม่มีในสถานประกอบกิจการนี้)</i></div>`;
+        const refs=pref.get(`${g.k}|${ui}|${it.id}`);
+        const note=(r.r==='na'?'ไม่มี/ไม่เกี่ยวข้อง ':'')+(r.n||'');
+        B.push({table:1,head,html:`<tr><td>${esc(th(col))}</td><td>${body}</td><td class="ck">${r.r==='ok'?'<span class="tk"></span>':''}</td><td class="ck">${r.r==='imp'?'<span class="tk"></span>':''}</td><td class="ck">${r.r==='fix'?'<span class="tk"></span>':''}</td><td>${esc(note).replace(/\n/g,'<br>')}${refs?`<div class="ss">(ภาพที่ ${refs.map(th).join(', ')})</div>`:''}</td></tr>`});
+      });
+    });
+    if(g.k==='sub')B.push({html:`<p class="ss"><u>หมายเหตุ</u> ๑. แผงย่อย คือ แผงวงจรที่ต่อจากตู้เมนสวิตช์ ๒. ใช้เอกสารการตรวจสอบแผงย่อย ๑ ฉบับ ต่อ ๑ แผงย่อย</p>`});
+  });
+  add(`<p class="ss"><u>หมายเหตุ</u> : หากมีบริภัณฑ์ไฟฟ้าอื่นที่จำเป็นต้องตรวจสอบเพิ่มเติม (เช่น มอเตอร์ไฟฟ้า ตู้เย็นหรือเครื่องทำน้ำดื่ม เครื่องทำความร้อน เครื่องเชื่อมไฟฟ้า เป็นต้น) ให้จัดทำเป็นเอกสารแนบ</p><div class="gap"></div>`);
+  const res=o.sum.result;
+  const textLines=(t,min)=>{const ls=String(t||'').split('\n').filter(x=>x.trim());let h=ls.map(x=>`<div class="tl">${esc(x)}</div>`).join('');for(let i=ls.length;i<min;i++)h+=`<div class="tl">&nbsp;</div>`;return h};
+  if(!W){
+    add(`<h4>๓. สรุปผลการตรวจสอบ</h4><div class="box">${L('','วันที่ทำการตรวจสอบ :',V(thDate(I.date)))}
+     ${L('','สภาพโดยทั่วไปของการติดตั้งอุปกรณ์ :')}${textLines(o.sum.general,3)}
+     <div class="gap"></div>${L('','สรุปการประเมินสภาพการตรวจทั้งหมด:')}
+     <div class="hg2">${CB(res==='ok')}<b>ใช้งานได้</b> ระบบและอุปกรณ์ไฟฟ้าสามารถใช้งานได้อย่างปลอดภัยโดยต้องมีการใช้งาน รวมทั้งการบำรุงรักษาอย่างถูกวิธีและตามหลักวิชาการทางด้านวิศวกรรมศาสตร์</div>
+     ${L('i1',OP(res==='fix','<b>ใช้งานได้</b> แต่ต้องแก้ไขตามรายงานการตรวจสอบภายใน'),V(res==='fix'?o.sum.days:'',70,0),'วัน')}</div>
+     <div class="box"><div class="sgr">${sigCol('eng',I.eng_name,'วิศวกรผู้ตรวจสอบ',thDate(sd),'<b>ตรวจสอบโดย</b>')}${sigCol('owner',I.owner_sign||I.f_owner,'ผู้ประกอบกิจการโรงงานหรือผู้รับมอบอำนาจ',thDate(sd),'<b>รับทราบผลการตรวจสอบโดย</b>')}</div></div>
+     <p class="ss"><u><b>หมายเหตุ</b></u></p><p class="ss ind"><b>ใช้งานได้</b> หมายถึง การตรวจสอบอุปกรณ์ การติดตั้ง สภาพแวดล้อมรอบข้าง สถานที่ติดตั้งใช้งาน การบำรุงรักษา สภาพภายนอก ไม่ว่าจากการคำนวณ การวัดด้วยเครื่องมือหรือตรวจด้วยสายตา และหรือจากประสบการณ์ของวิศวกรผู้ตรวจสอบ ปรากฏว่า มีความปลอดภัยต่อการใช้งาน และไม่ก่อให้เกิดอันตรายต่อผู้ใช้งานและผู้ที่เกี่ยวข้อง รวมถึงไม่ก่อให้เกิดความเสียหายต่อโรงงาน</p>
+     <p class="ss ind"><b>ต้องแก้ไข</b> หมายถึง ต้องดำเนินการปรับปรุงแก้ไขตามรายงานการตรวจสอบภายในระยะเวลาที่เหมาะสม ตามสภาพหรือการคาดหมายที่คาดว่าไม่มีความปลอดภัยเพียงพอ หากใช้งานต่อไปอาจเป็นอันตรายต่อผู้ใช้งานและผู้ที่เกี่ยวข้อง หรืออาจเกิดความเสียหายต่อโรงงานได้</p>`);
+  }else{
+    const q2=I.q==='(2) นิติบุคคล';
+    add(`${L('','<b>๕. สรุปผลการตรวจสอบระบบไฟฟ้าและบริภัณฑ์ไฟฟ้า</b>')}
+     <div class="hg2">${CB(res==='ok')}ใช้งานได้ ทั้งนี้ ระบบไฟฟ้าและบริภัณฑ์ไฟฟ้าต้องมีการบำรุงรักษาอย่างถูกวิธีและตามหลักวิชาการทางด้านวิศวกรรมศาสตร์</div>
+     ${L('i1',OP(res==='fix','ใช้งานได้ แต่ต้องแก้ไขตามรายงานการตรวจสอบภายใน'),V(res==='fix'?o.sum.days:'',70,0),'วัน')}<div class="gap"></div>
+     ${L('','<b>๖. ความเห็นและข้อเสนอแนะ</b>')}${textLines(o.sum.comments,8)}`);
+    B.push({brk:1});
+    const sl=(lab,k,show,name,role)=>`<div class="sl"><div class="sgi">${show?sigImg(k):''}</div>${L('',lab,V(''),'วันที่',V(show?shDate(sd):'',110,0))}${L('i3','(',V(show?name:''),')')}<div class="c">${role}</div></div>`;
+    add(`<p class="ind">ข้าพเจ้าขอรับรองว่าการตรวจสอบและรับรองระบบไฟฟ้าและบริภัณฑ์ไฟฟ้าตามบันทึกผลการตรวจสอบและรับรองระบบไฟฟ้าและบริภัณฑ์ไฟฟ้าครั้งนี้ ได้ดำเนินการตรวจสอบระบบไฟฟ้าและบริภัณฑ์ไฟฟ้าเป็นไปตามมาตรฐานและหลักวิชาการทางวิศวกรรม รวมถึงเป็นไปตามรายละเอียดคุณลักษณะและคู่มือการใช้งานที่ผู้ผลิตหรือวิศวกรกำหนด โดยนายจ้างได้ดำเนินการแก้ไข ปรับปรุง ตามคำแนะนำ ความเห็น และข้อเสนอแนะของผู้ดำเนินการตรวจสอบเรียบร้อยสมบูรณ์แล้ว จึงลงลายมือชื่อร่วมกันไว้เป็นหลักฐานสำคัญ ดังนี้</p><div class="gap"></div>
+     <div class="sigpage">${sl('ตามข้อ ๒ (๑) ลงชื่อ','eng',!q2,engFull,'บุคคลซึ่งได้รับใบสำคัญการขึ้นทะเบียนตามมาตรา ๙ เป็นผู้ทดสอบ')}
+     ${sl('ตามข้อ ๒ (๒) ลงชื่อ','jur',q2,I.jur_name,'นิติบุคคลซึ่งได้รับใบอนุญาตตามมาตรา ๑๑ /หรือผู้กระทำการแทน')}
+     ${sl('และลงชื่อ','eng',q2,engFull,'บุคลากรของนิติบุคคลตามข้อ ๒ (๒) ซึ่งเป็นวิศวกร<br>และได้รับใบอนุญาตประกอบวิชาชีพวิศวกรรมควบคุม เป็นผู้ทดสอบ')}
+     ${sl('ลงชื่อ','owner',true,I.owner_sign||I.f_owner,'นายจ้างของสถานประกอบกิจการ/ผู้กระทำการแทน')}</div>`);
+  }
+  const opt=o.rep||{def:true,photos:true};
+  const defs=allItems(o).filter(x=>x.r.r==='imp'||x.r.r==='fix');
+  if(opt.def){
+    B.push({brk:1});
+    add(`<h4>รายการข้อบกพร่องและข้อเสนอแนะ</h4><p style="text-align:center">${esc(I.f_name||'')} · ตรวจเมื่อ ${esc(thDate(I.date))}</p><p>พบรายการ “ต้องแก้ไข” ${th(defs.filter(x=>x.r.r==='fix').length)} รายการ และ “ควรปรับปรุง” ${th(defs.filter(x=>x.r.r==='imp').length)} รายการ${res==='fix'&&o.sum.days?` กำหนดแก้ไขให้แล้วเสร็จภายใน ${th(o.sum.days)} วัน`:''}</p>`);
+    const h2=`<tr><th style="width:7%">ลำดับ</th><th style="width:36%">รายการ</th><th style="width:13%">ผล</th><th>คำแนะนำ/ความเห็น</th><th style="width:11%">ภาพที่</th></tr>`;
+    if(!defs.length)add(`<p style="text-align:center;padding:20px">ไม่พบรายการที่ต้องปรับปรุงหรือแก้ไข</p>`);
+    defs.sort((a,b)=>(a.r.r==='fix'?0:1)-(b.r.r==='fix'?0:1)).forEach((x,i)=>{const refs=pref.get(`${x.g.k}|${x.ui}|${x.it.id}`);const un=unitName(x.g,x.u,x.ui);
+      B.push({table:2,head:h2,html:`<tr><td class="ck">${th(i+1)}</td><td><b>${th(x.it.c)}</b> ${esc(x.it.l.replace('{n}',x.u.n||x.ui+1))}${un&&!x.it.l.includes('{n}')?`<br><span class="ss">${esc(un)}</span>`:''}</td><td class="ck"><b>${x.r.r==='fix'?'ต้องแก้ไข':'ควรปรับปรุง'}</b></td><td>${esc(x.r.n||'').replace(/\n/g,'<br>')}</td><td class="ck">${refs?refs.map(th).join(', '):'-'}</td></tr>`})});
+    if(o.sum.comments&&!W)add(`<div class="gap"></div><p><b>ความเห็นและข้อเสนอแนะเพิ่มเติม</b></p><p style="white-space:pre-wrap">${esc(o.sum.comments)}</p>`);
+  }
+  if(opt.photos&&photos.length){
+    B.push({brk:1});add(`<h4>ภาคผนวก ภาพถ่ายประกอบการตรวจสอบ</h4><p style="text-align:center">${esc(I.f_name||'')} · ${esc(thDate(I.date))}</p>`);
+    for(let i=0;i<photos.length;i+=2){
+      const cell=(p,n)=>{if(!p)return'<div></div>';let cap;
+        if(p.gen)cap=`<b>ภาพที่ ${th(n)}</b> ${esc(p.cap||'ภาพรวมสถานที่')}`;
+        else{const un=unitName(p.g,p.u,p.ui);cap=`<b>ภาพที่ ${th(n)}</b> ข้อ ${th(p.it.c)} ${esc(p.it.l.replace('{n}',p.u.n||p.ui+1))}${un&&!p.it.l.includes('{n}')?' ('+esc(un)+')':''}${p.r.r?` · <b>${ST[p.r.r]}</b>`:''}${p.r.n?'<br>'+esc(p.r.n.split('\n')[0]).slice(0,140):''}`}
+        return`<figure><div class="im"><img src="${esc(phSrc(p.id))}"></div><figcaption>${cap}</figcaption></figure>`};
+      add(`<div class="pgrid" style="margin-bottom:14px">${cell(photos[i],i+1)}${cell(photos[i+1],i+2)}</div>`);
+    }
+  }
+  return B;
+}
+function daysBetween(a,b){const x=pd(a),y=pd(b);if(!x)return'';if(!y)return'1';return String(Math.round((Date.UTC(y.y,y.m-1,y.d)-Date.UTC(x.y,x.m-1,x.d))/864e5)+1)}
+function paginate(host,B){
+  host.innerHTML='';const pages=[];let pg,bd,tbl=null;
+  const np=()=>{pg=document.createElement('div');pg.className='pg';pg.innerHTML=`<div class="pn"></div><div class="bd"></div>`;host.append(pg);pages.push(pg);bd=pg.lastChild;tbl=null};
+  const over=()=>bd.scrollHeight>bd.clientHeight+1;
+  np();
+  for(const b of B){
+    if(b.brk){if(bd.childNodes.length)np();continue}
+    if(b.table){
+      const mk=()=>{const t=document.createElement('table');t.innerHTML=`<thead>${b.head}</thead><tbody></tbody>`;bd.append(t);tbl={el:t,id:b.table};return t};
+      if(!tbl||tbl.id!==b.table)mk();
+      const tb=tbl.el.tBodies[0];tb.insertAdjacentHTML('beforeend',b.html);
+      if(over()&&tb.rows.length>1){const r=tb.lastElementChild;r.remove();np();mk();tbl.el.tBodies[0].append(r)}
+      else if(over()&&tb.rows.length===1&&bd.childNodes.length>1){const t=tbl.el;t.remove();np();bd.append(t);tbl={el:t,id:b.table}}
+      continue;
+    }
+    tbl=null;const d=document.createElement('div');d.innerHTML=b.html;bd.append(d);
+    if(over()&&bd.childNodes.length>1){d.remove();np();bd.append(d)}
+  }
+  if(!bd.childNodes.length&&pages.length>1){pg.remove();pages.pop()}
+  pages.forEach((p,i)=>{p.firstChild.textContent=i?`-${th(i+1)}-`:''});
+  return pages;
+}
+function buildPreview(){
+  const prev=$('#prev');if(!prev)return;
+  const host=document.createElement('div');host.style.cssText='position:absolute;left:-12000px;top:0;width:794px';document.body.append(host);
+  Promise.all(['400','700'].map(w=>document.fonts.load(`${w} 20px "TH Sarabun New"`,'ทดสอบ'))).catch(()=>{}).then(()=>{
+    const pages=paginate(host,blocks(S.cur));
+    const W=Math.min(794,prev.clientWidth||794),s=W/794;prev.innerHTML='';
+    pages.forEach(p=>{const sh=document.createElement('div');sh.className='sheet';sh.style.width=W+'px';sh.style.height=Math.round(1123*s)+'px';p.style.transform=`scale(${s})`;sh.append(p);prev.append(sh)});
+    host.remove();const n=$('#pdfs');if(n)n.textContent=`${pages.length} หน้า`;
+  });
+}
+let libs;const loadJS=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)});
+const loadLibs=()=>libs||(libs=Promise.all([loadJS('vendor/html2canvas.min.js'),loadJS('vendor/jspdf.umd.min.js')]).catch(e=>{libs=null;throw e}));
+async function makePdf(){
+  const btn=$('#pdfb'),st=$('#pdfs'),bar=$('#pdfbar');btn.disabled=true;bar.hidden=false;const prog=f=>{bar.firstChild.style.width=Math.round(f*100)+'%'};
+  const host=document.createElement('div');host.style.cssText='position:fixed;left:-12000px;top:0;width:794px';document.body.append(host);
+  try{
+    await flush();st.textContent='กำลังเตรียม…';prog(.03);await loadLibs();await document.fonts.ready;
+    await Promise.all(['400','700'].map(w=>document.fonts.load(`${w} 20px "TH Sarabun New"`,'ทดสอบ')));
+    const pages=paginate(host,blocks(S.cur));
+    await Promise.all([...host.querySelectorAll('img')].map(im=>im.complete?0:new Promise(r=>{im.onload=im.onerror=r})));
+    const pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4',compress:true});
+    for(let i=0;i<pages.length;i++){st.textContent=`กำลังสร้างหน้า ${i+1}/${pages.length}`;
+      const c=await window.html2canvas(pages[i],{scale:2,backgroundColor:'#ffffff',useCORS:true,logging:false,width:794,height:1123,windowWidth:794});
+      if(i)pdf.addPage();pdf.addImage(c.toDataURL('image/jpeg',.88),'JPEG',0,0,210,297,undefined,'FAST');prog((i+1)/pages.length)}
+    const blob=pdf.output('blob');window.__pdf=blob;
+    const I=S.cur.info,name=`${S.cur.type==='diw'?'รายงานตรวจไฟฟ้า-กรอ':'บันทึกตรวจไฟฟ้า-กสร'}-${(I.f_name||'โรงงาน').replace(/[\\/:*?"<>|]/g,'').slice(0,60)}-${I.date||today()}.pdf`;
+    S.lastPdf={blob,name};saveBlob(blob,`${S.cur.type==='diw'?'DIW':'DLPW'}-Electrical-Report_${I.date||today()}_${S.cur.id.slice(-5)}.pdf`);st.textContent=`สร้าง PDF แล้ว (${pages.length} หน้า)`;
+    const sh=$('#pdfsh');if(sh)sh.hidden=!canShareFile(blob,name);
+  }catch(e){console.error(e);st.textContent='สร้าง PDF ไม่สำเร็จ ลองใหม่อีกครั้ง'}
+  finally{host.remove();btn.disabled=false;setTimeout(()=>{bar.hidden=true},1500)}
+}
+
+/* ====================== photos ====================== */
+let phTarget=null;
+async function shrink(file){
+  const url=URL.createObjectURL(file);
+  try{const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url});
+    const m=1600,s=Math.min(1,m/Math.max(im.naturalWidth,im.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(r,'image/jpeg',.82))}finally{URL.revokeObjectURL(url)}
+}
+async function addPhotos(files){
+  const path=phTarget;if(!path||!files.length)return;
+  for(const file of files){
+    const prevURL=URL.createObjectURL(file);(S.upl[path]=S.upl[path]||[]).push(prevURL);rerenderPath(path);
+    try{const blob=await shrink(file);let id;
+      id='p'+uid();await Store.putPhoto(id,blob);urls.set(id,URL.createObjectURL(blob));
+      const arr=getP(S.cur,path)||[];arr.push(path==='gen'?{id,cap:''}:{id});setP(S.cur,path,arr);queueSave();
+    }catch(e){toast(e?.name==='QuotaExceededError'?'พื้นที่ในเครื่องเต็ม':'บันทึกรูปไม่สำเร็จ ลองใหม่อีกครั้ง')}
+    S.upl[path]=S.upl[path].filter(u=>u!==prevURL);rerenderPath(path);
+  }
+}
+['fCam','fLib'].forEach(id=>$('#'+id).addEventListener('change',e=>{const fs=[...e.target.files];e.target.value='';addPhotos(fs)}));
+function viewPhoto(path,i){
+  const arr=getP(S.cur,path)||[],p=arr[i];if(!p)return;
+  const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="mbox"><img class="big" src="${esc(phSrc(p.id))}" alt=""><div class="row" id="pmr"><button class="btn danger" id="pdel">ลบรูปนี้</button><span style="flex:1"></span><button class="btn pri" id="pclose">ปิด</button></div></div>`;
+  document.body.append(m);const close=()=>m.remove();
+  m.addEventListener('click',e=>{if(e.target===m||e.target.id==='pclose')close();
+    if(e.target.id==='pdel'){$('#pmr',m).innerHTML=`<span>ลบรูปนี้ออกจากงานตรวจถาวร?</span><button class="btn danger" id="pyes">ลบ</button><button class="btn" id="pclose">ยกเลิก</button>`}
+    if(e.target.id==='pyes'){arr.splice(i,1);setP(S.cur,path,arr);queueSave();Store.delPhoto(p.id).catch(()=>{});close();rerenderPath(path)}});
+}
+
+/* ====================== signature pad ====================== */
+function signPad(k){
+  const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="mbox"><b>เซ็นชื่อในกรอบ</b><canvas class="pad"></canvas><div class="row"><button class="btn ghost" data-x="clr">ล้าง</button><button class="btn ghost" data-x="rm">ลบลายเซ็น</button>${k==='sig.eng'&&S.profile?.sig?'<button class="btn ghost" data-x="prof">ใช้ลายเซ็นที่บันทึกไว้</button>':''}<span style="flex:1"></span><button class="btn" data-x="cancel">ยกเลิก</button><button class="btn pri" data-x="ok">ใช้ลายเซ็นนี้</button></div></div>`;
+  document.body.append(m);const cv=$('canvas',m),r=cv.getBoundingClientRect(),dpr=2;cv.width=r.width*dpr;cv.height=r.height*dpr;const ctx=cv.getContext('2d');ctx.scale(dpr,dpr);ctx.lineWidth=2.4;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#0a2a8a';
+  let dn=false,drew=false,lx,ly;const pt=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+  cv.addEventListener('pointerdown',e=>{dn=true;[lx,ly]=pt(e);cv.setPointerCapture(e.pointerId)});
+  cv.addEventListener('pointermove',e=>{if(!dn)return;const[x,y]=pt(e);ctx.beginPath();ctx.moveTo(lx,ly);ctx.lineTo(x,y);ctx.stroke();lx=x;ly=y;drew=true});
+  cv.addEventListener('pointerup',()=>dn=false);
+  const done=v=>{if(k.startsWith('P:')){S.profile.sig=v;saveProfileSoon();renderProfile()}else{setP(S.cur,k,v);queueSave();renderTab()}m.remove()};
+  m.addEventListener('click',e=>{const x=e.target.dataset?.x;if(!x)return;
+    if(x==='clr'){ctx.clearRect(0,0,cv.width,cv.height);drew=false}
+    if(x==='cancel')m.remove();if(x==='rm')done('');if(x==='prof')done(S.profile.sig);
+    if(x==='ok'){if(!drew){m.remove();return}done(trimSig(cv))}});
+}
+function trimSig(cv){const ctx=cv.getContext('2d'),{width:w,height:h}=cv,d=ctx.getImageData(0,0,w,h).data;let x0=w,y0=h,x1=0,y1=0;
+  for(let y=0;y<h;y+=2)for(let x=0;x<w;x+=2)if(d[(y*w+x)*4+3]>10){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+  const pad=10;x0=Math.max(0,x0-pad);y0=Math.max(0,y0-pad);x1=Math.min(w,x1+pad);y1=Math.min(h,y1+pad);
+  const s=Math.min(1,500/(x1-x0)),c=document.createElement('canvas');c.width=Math.max(1,(x1-x0)*s);c.height=Math.max(1,(y1-y0)*s);c.getContext('2d').drawImage(cv,x0,y0,x1-x0,y1-y0,0,0,c.width,c.height);return c.toDataURL('image/png')}
+
+/* ====================== events ====================== */
+app.addEventListener('input',e=>{const k=e.target.dataset?.k;if(!k)return;
+  if(k.startsWith('P:')){S.profile[k.slice(2)]=e.target.value;saveProfileSoon();return}
+  setP(S.cur,k,e.target.value);queueSave();if(k==='info.f_name')refreshTop()});
+app.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,d=b.dataset;
+  switch(a){
+    case'home':if(S.cur)await flush();S.view='home';S.cur=null;S.del=null;render();scrollTo(0,0);break;
+    case'profile':S.view='profile';render();scrollTo(0,0);break;
+    case'new':S.view='new';render();break;
+    case'create':{const o=newInsp(d.type);S.cur=o;S.view='insp';S.tab='info';render();scrollTo(0,0);flush();break}
+    case'open':{const o=S.list.find(x=>x.id===d.id);if(!o)return;await loadPhotos(o);S.cur=clone(o);S.view='insp';S.tab='info';render();scrollTo(0,0);break}
+    case'dup':{const src=S.list.find(x=>x.id===d.id);if(!src)return;const o=clone(src);o.id=uid();o.created=o.updated=Date.now();o.info.last_date=src.info.date;o.info.date=today();o.info.date_to='';o.info.days='';
+      Object.values(o.groups).forEach(us=>us.forEach(u=>Object.values(u.it||{}).forEach(r=>{delete r.r;delete r.n;delete r.ph})));o.gen=[];o.sum={result:'',days:'',general:'',comments:''};o.sig={eng:S.profile?.sig||''};
+      S.cur=o;S.view='insp';S.tab='info';render();flush();toast('คัดลอกข้อมูลโรงงานและอุปกรณ์แล้ว ผลตรวจเริ่มใหม่');break}
+    case'del':S.del=d.id;render();break;case'delno':S.del=null;render();break;
+    case'delyes':{try{await Store.remove(d.id);S.list=S.list.filter(x=>x.id!==d.id);S.del=null;render()}catch{toast('ลบไม่สำเร็จ')}break}
+    case'tab':S.tab=d.tab;$('.tabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.tab===S.tab));renderTab();scrollTo(0,0);break;
+    case'pick':{const k=d.k,isP=k.startsWith('P:'),obj=isP?S.profile:S.cur,path=isP?k.slice(2):k;let v=getP(obj,path);
+      if(d.multi){v=Array.isArray(v)?[...v]:[];v=v.includes(d.v)?v.filter(x=>x!==d.v):[...v,d.v]}else v=v===d.v?'':d.v;
+      setP(obj,path,v);if(isP){saveProfileSoon();renderProfile();break}queueSave();
+      const m=/^groups\.(\w+)\.(\d+)\.it\.(\w+)\./.exec(k);if(m&&S.tab==='check')rerenderItem(`${m[1]}|${m[2]}|${m[3]}`);else{const y=scrollY;renderTab();scrollTo(0,y)}break}
+    case'st':{const[gk,ui,id]=d.key.split('|');const u=S.cur.groups[gk][+ui];u.it=u.it||{};const r=u.it[id]=u.it[id]||{};r.r=r.r===d.v?'':d.v;queueSave();rerenderItem(d.key);break}
+    case'sub':{const[gk,ui,id]=d.key.split('|');const u=S.cur.groups[gk][+ui];u.it=u.it||{};const r=u.it[id]=u.it[id]||{};r.n=(r.n?r.n.replace(/\s*$/,'')+'\n':'')+'- '+d.v+': ';queueSave();rerenderItem(d.key);const ta=document.querySelector(`#it-${gk}-${ui}-${id} textarea`);if(ta){ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length)}break}
+    case'allok':{const g=TPL[S.cur.type].find(x=>x.k===d.g),u=S.cur.groups[d.g][+d.u];u.it=u.it||{};let n=0;g.items.forEach(it=>{if(it.other)return;const r=u.it[it.id]=u.it[it.id]||{};if(!r.r){r.r='ok';n++}});queueSave();const y=scrollY;renderTab();scrollTo(0,y);refreshTop();toast(`ตั้งเป็น “ใช้ได้” ${n} ข้อ`);break}
+    case'absent':{S.cur.absent=S.cur.absent||{};S.cur.absent[d.g]=!S.cur.absent[d.g];queueSave();const y=scrollY;renderTab();scrollTo(0,y);refreshTop();break}
+    case'addunit':{const arr=S.cur.groups[d.g];const g=TPL[S.cur.type].find(x=>x.k===d.g);arr.push({n:g.named?'':String(arr.length+1),it:{}});queueSave();renderTab();document.querySelector(`#g-${d.g} .unit:nth-last-of-type(2)`)?.scrollIntoView({block:'start'});refreshTop();break}
+    case'rmunit':S.delU=d.g+d.u;{const y=scrollY;renderTab();scrollTo(0,y)}break;
+    case'rmunityes':{S.cur.groups[d.g].splice(+d.u,1);S.delU=null;queueSave();const y=scrollY;renderTab();scrollTo(0,y);refreshTop();break}
+    case'addph':phTarget=d.path;$(d.src==='cam'?'#fCam':'#fLib').click();break;
+    case'viewph':viewPhoto(d.path,+d.i);break;
+    case'sign':signPad(d.k);break;
+    case'fillprof':{const p=S.profile||{};PKEYS.forEach(k=>{if(p[k])S.cur.info[k]=p[k]});if(p.sig&&!S.cur.sig.eng)S.cur.sig.eng=p.sig;queueSave();renderTab();toast('เติมข้อมูลวิศวกรแล้ว');break}
+    case'saveprof':{PKEYS.forEach(k=>{if(S.cur.info[k])S.profile[k]=S.cur.info[k]});if(S.cur.sig?.eng)S.profile.sig=S.cur.sig.eng;try{await Store.saveProfile(S.profile);toast('บันทึกเป็นข้อมูลวิศวกรเริ่มต้นแล้ว')}catch{toast('บันทึกไม่สำเร็จ')}break}
+    case'autocom':{const defs=allItems(S.cur).filter(x=>x.r.r==='fix'||x.r.r==='imp');if(!defs.length){toast('ยังไม่มีข้อที่ควรปรับปรุงหรือต้องแก้ไข');break}
+      S.cur.sum.comments=defs.map((x,i)=>{const un=unitName(x.g,x.u,x.ui);return`${i+1}. ${x.it.c} ${x.it.l.replace('{n}',x.u.n||x.ui+1)}${un&&!x.it.l.includes('{n}')?' ('+un+')':''} [${ST[x.r.r]}]${x.r.n?' '+x.r.n.replace(/\n/g,' '):''}`}).join('\n');
+      if(S.cur.type==='diw'&&!S.cur.sum.general)S.cur.sum.general=defs.some(x=>x.r.r==='fix')?'ระบบไฟฟ้าโดยรวมอยู่ในสภาพใช้งานได้ พบบางรายการต้องแก้ไขตามรายการข้อบกพร่องที่แนบ':'ระบบไฟฟ้าโดยรวมอยู่ในสภาพดี ใช้งานได้อย่างปลอดภัย มีข้อเสนอแนะให้ปรับปรุงบางรายการ';
+      queueSave();renderTab();break}
+    case'ropt':{S.cur.rep=S.cur.rep||{def:true,photos:true};S.cur.rep[d.v]=!S.cur.rep[d.v];queueSave();renderTab();break}
+    case'pdf':makePdf();break;
+    case'share':{const L=S.lastPdf;if(!L)break;try{await navigator.share({files:[new File([L.blob],L.name,{type:'application/pdf'})],title:L.name})}catch(e){if(e?.name!=='AbortError')toast('แชร์ไม่สำเร็จ ใช้ไฟล์ที่ดาวน์โหลดแทน')}break}
+    case'backup':backup();break;
+    case'restore':$('#fRes').click();break;
+  }
+});
+let rzT;addEventListener('resize',()=>{if(S.view==='insp'&&S.tab==='rep'){clearTimeout(rzT);rzT=setTimeout(buildPreview,300)}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&S.cur)flush()});
+
+/* ====================== files: download, share, backup ====================== */
+function saveBlob(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
+const canShareFile=(blob,name)=>{try{return !!navigator.canShare?.({files:[new File([blob],name,{type:blob.type})]})}catch{return false}};
+const b64=blob=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(blob)});
+async function backup(){
+  try{toast('กำลังเตรียมไฟล์สำรอง…');const list=(await tx('insp','readonly',os=>os.getAll()))||[];const photos={};
+    for(const o of list)for(const id of photoIds(o)){const b=await Store.getPhoto(id).catch(()=>null);if(b)photos[id]=await b64(b)}
+    const data={app:'fac-insp',v:1,at:new Date().toISOString(),profile:S.profile,inspections:list,photos};
+    saveBlob(new Blob([JSON.stringify(data)],{type:'application/json'}),`inspection-backup-${today()}.json`);toast(`สำรอง ${list.length} งาน ${Object.keys(photos).length} รูป แล้ว`)}
+  catch(e){console.error(e);toast('สำรองข้อมูลไม่สำเร็จ')}
+}
+$('#fRes').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const d=JSON.parse(await f.text());if(d.app!=='fac-insp')throw 0;
+    for(const [id,u] of Object.entries(d.photos||{})){const b=await (await fetch(u)).blob();await Store.putPhoto(id,b)}
+    let n=0;const have=new Map(S.list.map(o=>[o.id,o]));
+    for(const o of d.inspections||[]){const cur=have.get(o.id);if(!cur||(o.updated||0)>(cur.updated||0)){await Store.save(o);n++}}
+    if(d.profile&&!S.profile?.eng_name){S.profile=d.profile;await Store.saveProfile(d.profile)}
+    await Store.subscribe();toast(`นำเข้า ${n} งานแล้ว`)}catch(err){console.error(err);toast('ไฟล์นี้ไม่ใช่ไฟล์สำรองของแอปนี้')}});
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+/* ====================== boot ====================== */
+render();
+Store.init().then(()=>Store.subscribe()).catch(e=>{console.error(e);app.innerHTML='<div class="wrap" style="padding:40px 16px">เปิดฐานข้อมูลในเครื่องไม่ได้ ลองปิดโหมดไม่ระบุตัวตน (Private) แล้วเปิดใหม่</div>'});
+}
+</script>
+</body></html>

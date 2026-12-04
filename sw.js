@@ -1,0 +1,6 @@
+const V='insp-v3',FILES=['fonts/THSarabunNew.woff','fonts/THSarabunNew-Bold.woff','fonts/THSarabunNew-Italic.woff',"./", "index.html", "fonts.css", "manifest.webmanifest", "icon-192.png", "icon-512.png", "vendor/html2canvas.min.js", "vendor/jspdf.umd.min.js", "fonts/IBMPlexSansThai-400-latin.woff2", "fonts/IBMPlexSansThai-400-thai.woff2", "fonts/IBMPlexSansThai-500-latin.woff2", "fonts/IBMPlexSansThai-500-thai.woff2", "fonts/IBMPlexSansThai-600-latin.woff2", "fonts/IBMPlexSansThai-600-thai.woff2", "fonts/IBMPlexSansThai-700-latin.woff2", "fonts/IBMPlexSansThai-700-thai.woff2", "fonts/Sarabun-400-latin.woff2", "fonts/Sarabun-400-thai.woff2", "fonts/Sarabun-700-latin.woff2", "fonts/Sarabun-700-thai.woff2"];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;
+  if(r.mode==='navigate'){e.respondWith(fetch(r).then(res=>{const c=res.clone();caches.open(V).then(x=>x.put('./',c));return res}).catch(()=>caches.match('./')));return}
+  e.respondWith(caches.match(r).then(m=>m||fetch(r)))});
