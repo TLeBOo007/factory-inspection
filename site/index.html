@@ -122,6 +122,61 @@ body::before{content:"";position:fixed;inset:0 0 auto 0;height:env(safe-area-ins
 .stat div{border-radius:10px;padding:10px;background:var(--card);border:1px solid var(--line)}
 .stat b{display:block;font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}
 .stat span{font-size:13px;color:var(--mut)}
+/* ---------- thermal scan (app) ---------- */
+.thb{margin-top:12px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card)}
+.thh{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.thp{border-top:1px solid var(--line);margin-top:10px;padding:10px 0 2px 10px;box-shadow:inset 4px 0 0 var(--lc);display:grid;gap:6px}
+.thr{font-size:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.lv{display:inline-block;border-radius:6px;padding:1px 9px;font-weight:600;font-size:13px;color:#fff}
+.code{font:600 18px/1.3 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;user-select:all;overflow-wrap:anywhere}
+/* ---------- thermal scan report pages ---------- */
+.pg.th{padding:30px 54px 34px;--fs:17.5px;--ft:16.5px;--fn:15px;line-height:1.3}
+.pg.th .pn{display:flex;justify-content:space-between;align-items:flex-end;height:26px;border-bottom:1.5px solid #15171a;font-size:14.5px;color:#555;margin-bottom:14px;text-align:left;padding-bottom:3px}
+.pg.th .pn b{color:#15171a}
+.pg.th .thT{border-left:10px solid #ffd21f;background:#15171a;color:#fff;padding:14px 18px 15px;margin-bottom:12px}
+.pg.th .thT .k{font-size:13.5px;letter-spacing:2.2px;color:#ffd21f;font-weight:700}
+.pg.th .thT .h{font-size:27px;font-weight:700;line-height:1.15;margin-top:2px;white-space:nowrap}
+.pg.th .thT .s{font-size:17px;color:#d5d8dc;margin-top:2px}
+.pg.th .thM{display:grid;grid-template-columns:1fr 1fr;column-gap:26px;margin-bottom:12px}
+.pg.th .thM div{display:flex;gap:8px;border-bottom:1px solid #d9dce0;padding:2px 0}
+.pg.th .thM span{color:#666;flex:none;width:142px;white-space:nowrap}
+.pg.th .thM b{font-weight:700}
+.pg.th .thS{display:grid;grid-template-columns:1.15fr repeat(5,1fr);gap:8px;margin-bottom:10px}
+.pg.th .thS div{border:1px solid #d9dce0;border-top:5px solid var(--c);padding:5px 8px 6px;background:#fafafa}
+.pg.th .thS b{display:block;font-size:30px;line-height:1}
+.pg.th .thS span{font-size:14.5px;color:#444;line-height:1.1;display:block;margin-top:2px}
+.pg.th .thV{border:1px solid #d9dce0;border-left:6px solid var(--c);padding:7px 12px;margin-bottom:12px;background:#fafafa}
+.pg.th .thH{font-weight:700;font-size:19px;margin:10px 0 5px;padding-left:9px;border-left:5px solid #ffd21f;line-height:1.15}
+.pg.th table{margin-bottom:6px}
+.pg.th th{background:#15171a;color:#fff;border:1px solid #15171a;padding:4px 4px;font-size:15.5px}
+.pg.th td{border:1px solid #c9ccd1;padding:3px 6px;vertical-align:middle;font-size:16px}
+.pg.th tbody tr:nth-child(even) td{background:#f4f5f6}
+.pg.th td.n{text-align:right;white-space:nowrap}
+.pg.th .tpl{display:inline-block;border-radius:4px;padding:0 9px;font-weight:700;font-size:15.5px;line-height:1.35;white-space:nowrap}
+.pg.th .thC{border:1px solid #c9ccd1;margin-bottom:14px;background:#fff}
+.pg.th .thC .hd{display:flex;align-items:center;gap:12px;background:#f1f2f4;border-bottom:4px solid var(--c);padding:6px 12px}
+.pg.th .thC .no{font-size:27px;font-weight:700;line-height:1;color:#15171a;flex:none}
+.pg.th .thC .tt{flex:1;line-height:1.15}
+.pg.th .thC .tt b{display:block;font-size:19px}
+.pg.th .thC .tt span{color:#444;font-size:16.5px}
+.pg.th .thC .im2{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 12px 4px}
+.pg.th .thC figure{border:0;padding:0}
+.pg.th .thC figure .im{height:232px;background:#111;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.pg.th .thC figure .im.no{background:#f4f5f6;border:1px dashed #b9bdc3;color:#8a8f98;font-size:15.5px}
+.pg.th .thC figure img{max-width:100%;max-height:232px;display:block}
+.pg.th .thC figcaption{font-size:14.5px;color:#555;margin-top:2px;text-align:center}
+.pg.th .thC .xs{display:flex;gap:8px;padding:2px 12px 4px}
+.pg.th .thC .xs div{height:104px;flex:1;max-width:25%;background:#111;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.pg.th .thC .xs img{max-width:100%;max-height:104px}
+.pg.th .thC .dt{display:grid;grid-template-columns:1fr 1fr 1.15fr .9fr 1.1fr 1.1fr;margin:4px 12px 0;border:1px solid #d9dce0}
+.pg.th .thC .dt div{padding:3px 8px 4px;border-left:1px solid #d9dce0}
+.pg.th .thC .dt div:first-child{border-left:0}
+.pg.th .thC .dt span{display:block;font-size:13.5px;color:#666;line-height:1.1;white-space:nowrap}
+.pg.th .thC .dt b{font-size:19px;line-height:1.15;white-space:nowrap}
+.pg.th .thC .an{padding:6px 12px 9px;line-height:1.25;max-height:92px;overflow:hidden}
+.pg.th .thG{display:flex;justify-content:flex-end;margin-top:14px}
+.pg.th .thG>div{width:290px;text-align:center}
+.pg.th .thG .sgi{height:56px;border-bottom:1px dotted #000;margin-bottom:3px}
 /* ---------- printed form (always white paper) ---------- */
 /* sizes set by the user: body and tables 14pt, headings 16pt bold, notes 12pt. 1pt = 4/3 px on a 794px-wide A4 page */
 .pg{--fs:18.67px;--ft:18.67px;--fh:21.33px;--fn:16px;width:794px;height:1123px;background:#fff;color:#000;font:var(--fs)/1.34 "TH Sarabun New",serif;letter-spacing:.01px;padding:40px 70px 44px 90px;display:flex;flex-direction:column}
@@ -259,6 +314,7 @@ const GEN=[{k:'g_v',l:'ระบบไฟฟ้า',u:'โวลต์'},{k:'g_p
  {k:'peak_kw',l:'ใช้ไฟสูงสุดรอบ 12 เดือน',u:'กิโลวัตต์'},
  {k:'r1_name',l:'ผู้รับผิดชอบระบบไฟฟ้า 1'},{k:'r1_pos',l:'ตำแหน่ง'},{k:'r2_name',l:'ผู้รับผิดชอบระบบไฟฟ้า 2'},{k:'r2_pos',l:'ตำแหน่ง'},
  {k:'asb',l:'แบบการติดตั้งระบบไฟฟ้าจริง (As built Drawing)',t:'radio',o:['มี','ไม่มี'],w:1},{k:'asb_why',l:'เหตุผล (กรณีไม่มี)',w:1,show:i=>i.asb==='ไม่มี'}];
+const TH_INFO={h:'การส่องร้อนด้วยกล้องถ่ายภาพความร้อน (ถ้ามี)',f:[{k:'th_cam',l:'ยี่ห้อ/รุ่นกล้อง',w:1},{k:'th_sn',l:'หมายเลขเครื่อง'},{k:'th_emis',l:'ค่า Emissivity'},{k:'th_amb',l:'อุณหภูมิแวดล้อม',u:'°C'},{k:'th_date',l:'วันที่ส่องร้อน',t:'date'}]};
 const INFO={
  diw:[
   {h:'ผู้ตรวจสอบ (วิศวกร)',eng:1,f:[{k:'eng_name',l:'ชื่อ-นามสกุล',w:1},{k:'eng_age',l:'อายุ (ปี)'},{k:'eng_job',l:'อาชีพ'},...ADDR('eng_'),{k:'eng_tel',l:'โทรศัพท์'},
@@ -267,7 +323,7 @@ const INFO={
   {h:'1. ข้อมูลทั่วไป',f:[...GEN.filter(x=>!x.k.startsWith('asb')).slice(0,13),...GEN.slice(13),
    {k:'haz',l:'1.8 มีการเดินสายและติดตั้งอุปกรณ์ไฟฟ้าอยู่ในบริเวณอันตราย',t:'radio',o:['มี','ไม่มี'],w:1},
    {k:'std',l:'1.9 มาตรฐานอ้างอิงที่ใช้ในการตรวจสอบ',t:'multi',o:['สมาคมวิศวกรรมสถานแห่งประเทศไทย ในพระบรมราชูปถัมภ์','การไฟฟ้านครหลวง','การไฟฟ้าส่วนภูมิภาค','อื่น ๆ'],w:1},{k:'std_o',l:'มาตรฐานอื่น ๆ',w:1,show:i=>(i.std||[]).includes('อื่น ๆ')}]},
-  {h:'ผู้ลงนามฝั่งโรงงาน',f:[{k:'owner_sign',l:'ชื่อผู้ประกอบกิจการโรงงานหรือผู้รับมอบอำนาจ',w:1}]}],
+  TH_INFO,{h:'ผู้ลงนามฝั่งโรงงาน',f:[{k:'owner_sign',l:'ชื่อผู้ประกอบกิจการโรงงานหรือผู้รับมอบอำนาจ',w:1}]}],
  dlpw:[
   {h:'1. สถานประกอบกิจการ',f:[{k:'f_name',l:'ชื่อสถานประกอบกิจการ',w:1},{k:'f_jreg',l:'เลขทะเบียนนิติบุคคล'},{k:'f_biz',l:'ประกอบกิจการ'},{k:'f_owner',l:'ชื่อนายจ้าง/ผู้กระทำการแทน',w:1},
    {k:'f_addr',l:'ตั้งอยู่เลขที่'},{k:'f_soi',l:'ซอย'},{k:'f_road',l:'ถนน'},{k:'f_tambon',l:'แขวง/ตำบล'},{k:'f_amphoe',l:'เขต/อำเภอ'},{k:'f_prov',l:'จังหวัด'},{k:'f_tel',l:'โทรศัพท์'},
@@ -280,7 +336,7 @@ const INFO={
    {k:'jur_lic',l:'ใบอนุญาตนิติบุคคล เลขทะเบียน',show:i=>i.q==='(2) นิติบุคคล'},{k:'jur_lic_exp',l:'หมดอายุวันที่',t:'date',show:i=>i.q==='(2) นิติบุคคล'},
    {k:'jur_m11',l:'ใบอนุญาต (ตามมาตรา 11) เลขที่',show:i=>i.q==='(2) นิติบุคคล'},{k:'jur_m11_exp',l:'หมดอายุวันที่',t:'date',show:i=>i.q==='(2) นิติบุคคล'}]},
   {h:'3. ข้อมูลทั่วไปของระบบไฟฟ้า',f:GEN},
-  {h:'ผู้ลงนามฝั่งสถานประกอบกิจการ',f:[{k:'owner_sign',l:'ชื่อนายจ้าง/ผู้กระทำการแทน ที่ลงนาม',w:1}]}]
+  TH_INFO,{h:'ผู้ลงนามฝั่งสถานประกอบกิจการ',f:[{k:'owner_sign',l:'ชื่อนายจ้าง/ผู้กระทำการแทน ที่ลงนาม',w:1}]}]
 };
 const PROFILE_F=[{k:'eng_title',l:'คำนำหน้า',t:'radio',o:['นาย','นาง','นางสาว']},{k:'eng_name',l:'ชื่อ-นามสกุล',w:1},{k:'eng_age',l:'อายุ (ปี)'},{k:'eng_job',l:'อาชีพ'},{k:'eng_pid',l:'เลขบัตรประจำตัวประชาชน'},...ADDR('eng_'),{k:'eng_tel',l:'โทรศัพท์'},{k:'eng_email',l:'E-mail'},
  {k:'eng_level',l:'ระดับใบอนุญาต',t:'radio',o:['ภาคี','สามัญ','วุฒิ'],w:1},{k:'eng_lic',l:'เลขทะเบียน กว.'},{k:'eng_lic_from',l:'ใบอนุญาตตั้งแต่วันที่',t:'date'},{k:'eng_lic_to',l:'หมดอายุวันที่',t:'date'},{k:'eng_m9',l:'ใบสำคัญ ม.9 (กรมสวัสดิการฯ) เลขที่'},
@@ -301,22 +357,22 @@ const Store={
   async subscribe(){S.list=(await tx('insp','readonly',os=>os.getAll()))||[];S.profile=(await tx('kv','readonly',os=>os.get('profile')))||{};S.loaded=true;render()},
   save:o=>tx('insp','readwrite',os=>os.put(clone(o),o.id)),
   async remove(id){const o=S.list.find(x=>x.id===id);await tx('insp','readwrite',os=>os.delete(id));if(o)for(const pid of photoIds(o))await Store.delPhoto(pid)},
-  saveProfile:p=>tx('kv','readwrite',os=>os.put(clone(p),'profile')),
+  saveProfile:p=>{p._u=Date.now();Sync.soon();return tx('kv','readwrite',os=>os.put(clone(p),'profile'))},
   putPhoto:(id,blob)=>tx('photos','readwrite',os=>os.put(blob,id)),
   getPhoto:id=>tx('photos','readonly',os=>os.get(id)),
   async delPhoto(id){if(urls.has(id)){URL.revokeObjectURL(urls.get(id));urls.delete(id)}return tx('photos','readwrite',os=>os.delete(id))}
 };
 const phSrc=id=>urls.get(id)||'';
-function photoIds(o){const ids=(o.gen||[]).map(p=>p.id);Object.values(o.groups||{}).forEach(us=>us.forEach(u=>Object.values(u.it||{}).forEach(r=>(r.ph||[]).forEach(p=>ids.push(p.id)))));return ids}
+function photoIds(o){const ids=(o.gen||[]).map(p=>p.id);Object.values(o.groups||{}).forEach(us=>us.forEach(u=>{Object.values(u.it||{}).forEach(r=>(r.ph||[]).forEach(p=>ids.push(p.id)));(u.th||[]).forEach(t=>[...(t.ir||[]),...(t.vis||[])].forEach(p=>ids.push(p.id)))}));return ids}
 async function loadPhotos(o){for(const id of photoIds(o)){if(urls.has(id))continue;const b=await Store.getPhoto(id).catch(()=>null);if(b)urls.set(id,URL.createObjectURL(b))}}
 
 /* save queue: one write at a time per document */
-let svT,saving=false,again=false;
+let svT,saving=false,again=false,dirty=false;   // dirty = this job has changes that are not saved yet
 const markSave=t=>{const e=$('#sv');if(e)e.textContent=t};
-function queueSave(){if(!S.cur)return;markSave('รอบันทึก…');clearTimeout(svT);svT=setTimeout(flush,700)}
-async function flush(){clearTimeout(svT);if(!S.cur)return;if(saving){again=true;return}saving=true;markSave('กำลังบันทึก…');
+function queueSave(){if(!S.cur)return;dirty=true;markSave('รอบันทึก…');clearTimeout(svT);svT=setTimeout(flush,700)}
+async function flush(){clearTimeout(svT);if(!S.cur||!dirty)return;if(saving){again=true;return}saving=true;dirty=false;markSave('กำลังบันทึก…');
   const o=S.cur;o.updated=Date.now();
-  try{await Store.save(o);const i=S.list.findIndex(x=>x.id===o.id);if(i>=0)S.list[i]=clone(o);else S.list.push(clone(o));markSave('บันทึกแล้ว ✓')}catch(e){markSave('บันทึกไม่สำเร็จ');toast(e?.name==='QuotaExceededError'?'พื้นที่ในเครื่องเต็ม ลบงานเก่าหรือสำรองข้อมูลแล้วลบรูป':'บันทึกไม่สำเร็จ จะลองใหม่เมื่อแก้ไขครั้งถัดไป')}
+  try{await Store.save(o);const i=S.list.findIndex(x=>x.id===o.id);if(i>=0)S.list[i]=clone(o);else S.list.push(clone(o));markSave('บันทึกแล้ว ✓');Sync.soon()}catch(e){dirty=true;markSave('บันทึกไม่สำเร็จ');toast(e?.name==='QuotaExceededError'?'พื้นที่ในเครื่องเต็ม ลบงานเก่าหรือสำรองข้อมูลแล้วลบรูป':'บันทึกไม่สำเร็จ จะลองใหม่เมื่อแก้ไขครั้งถัดไป')}
   saving=false;if(again){again=false;flush()}}
 
 /* ====================== model ====================== */
@@ -335,6 +391,70 @@ const unitNm=u=>u?(u.nm??(/^\d*$/.test(u.n||'')?'':u.n)):'';
 const uno=(g,u,ui)=>`${ui+1}${unitNm(u)?` (${unitNm(u)})`:''}`;
 const unitName=(g,u,ui)=>g.rep?(g.named?`ลำดับที่ ${ui+1} ${u.n||''}`.trim():`${g.unit} ${uno(g,u,ui)}`):'';
 
+/* ====================== thermal scan (infrared thermography) ====================== */
+// severity follows ANSI/NETA MTS Table 100.18: temperature rise against a similar component, or against ambient air
+const TH_LV=[{l:'ปกติ',c:'#178a48',f:'#fff',d:'ไม่พบความผิดปกติทางความร้อน',rec:'อุณหภูมิอยู่ในเกณฑ์ปกติ ใช้งานได้ต่อไป และตรวจซ้ำตามรอบการบำรุงรักษา'},
+ {l:'ควรติดตาม',c:'#e3b400',f:'#15171a',d:'อาจมีความบกพร่อง ควรตรวจสอบเพิ่มเติม',rec:'ควรตรวจสอบหาสาเหตุเพิ่มเติม เช่น ความแน่นของจุดต่อและความสมดุลของโหลด และติดตามผลในการตรวจครั้งถัดไป'},
+ {l:'ควรแก้ไข',c:'#e8720c',f:'#fff',d:'น่าจะมีความบกพร่อง ควรแก้ไขเมื่อมีโอกาส',rec:'ควรวางแผนหยุดจ่ายไฟเพื่อตรวจสอบ ทำความสะอาด และขันแน่นจุดต่อ หรือเปลี่ยนอุปกรณ์ที่เสื่อมสภาพเมื่อมีโอกาส'},
+ {l:'แก้ไขโดยเร็ว',c:'#d9480f',f:'#fff',d:'ต้องเฝ้าระวังต่อเนื่องจนกว่าจะแก้ไขแล้วเสร็จ',rec:'ควรเฝ้าติดตามอุณหภูมิอย่างต่อเนื่อง ลดโหลดหากทำได้ และดำเนินการแก้ไขโดยเร็ว'},
+ {l:'แก้ไขทันที',c:'#c21807',f:'#fff',d:'ผิดปกติรุนแรง ต้องแก้ไขทันที',rec:'ต้องดำเนินการแก้ไขทันที ควรลดโหลดหรือหยุดใช้งานจนกว่าจะแก้ไขแล้วเสร็จ'}];
+const TH_F=[{k:'tmax',l:'อุณหภูมิสูงสุดที่วัดได้',u:'°C'},{k:'tref',l:'จุดอ้างอิง (เฟสอื่น/อุปกรณ์เทียบ)',u:'°C'},{k:'tamb',l:'อุณหภูมิแวดล้อม',u:'°C'},{k:'load',l:'โหลดขณะตรวจ (A หรือ %)'}];
+const num=v=>{const n=parseFloat(String(v??'').replace(',','.'));return isFinite(n)?n:null};
+function thCalc(t,o){
+  const mx=num(t.tmax),rf=num(t.tref),am=num(t.tamb)??num(o.info.th_amb),dR=mx!=null&&rf!=null?mx-rf:null,dA=mx!=null&&am!=null?mx-am:null;
+  const a=dA==null?null:dA<1?0:dA<11?1:dA<21?2:dA<=40?3:4,r=dR==null?null:dR<1?0:dR<4?1:dR<=15?2:4;
+  // a reference point (other phase, similar equipment) decides when there is one; otherwise the rise above ambient does
+  let lv=r??a;const manual=t.sev!=null&&t.sev!=='';if(manual)lv=+t.sev;
+  return{mx,rf,am,dR,dA,lv,manual}}
+function thPoints(o){const out=[];TPL[o.type].forEach(g=>{if(o.absent?.[g.k])return;(o.groups[g.k]||[]).forEach((u,ui)=>(u.th||[]).forEach((t,i)=>out.push({g,u,ui,t,i,c:thCalc(t,o),un:unitName(g,u,ui)||g.title})))});return out}
+const d1=v=>v==null?'–':(Math.round(v*10)/10).toFixed(1),tc=v=>v==null?'–':d1(v)+' °C';
+const thBadge=c=>c.lv==null?'<span class="note">กรอกอุณหภูมิเพื่อประเมินระดับ</span>':`<span class="lv" style="background:${TH_LV[c.lv].c};color:${TH_LV[c.lv].f}">${TH_LV[c.lv].l}</span><span>${c.dR!=null?`ΔT เทียบจุดอ้างอิง <b>${d1(c.dR)}</b> °C`:''}${c.dR!=null&&c.dA!=null?' · ':''}${c.dA!=null?`เทียบแวดล้อม <b>${d1(c.dA)}</b> °C`:''}</span>`;
+function thHTML(g,ui){
+  const o=S.cur,u=o.groups[g.k][ui],pts=u.th||[],key=`${g.k}-${ui}`;
+  const phs=(path,arr)=>`<div class="phs">${(arr||[]).map((p,i)=>`<button class="ph" data-act="viewph" data-path="${path}" data-i="${i}"><img src="${esc(phSrc(p.id))}" alt=""></button>`).join('')}${uplHTML(path)}<button class="addph" data-act="addph" data-path="${path}" data-src="lib">เลือก<br>จากคลัง</button><button class="addph" data-act="addph" data-path="${path}" data-src="cam">📷<br>ถ่ายรูป</button></div>`;
+  return`<div class="thb" id="th-${key}"><div class="thh"><b>ส่องร้อน</b><span class="note">${pts.length?pts.length+' จุดตรวจ':'ยังไม่มีจุดตรวจ'}</span><span style="flex:1"></span><button class="chip" data-act="addth" data-g="${g.k}" data-u="${ui}">+ เพิ่มจุดส่องร้อน</button></div>
+   ${pts.map((t,i)=>{const c=thCalc(t,o),b=`groups.${g.k}.${ui}.th.${i}.`;return`<div class="thp" id="thp-${key}-${i}" style="--lc:${c.lv!=null?TH_LV[c.lv].c:'var(--line)'}">
+     <div class="row" style="flex-wrap:nowrap"><b>${i+1}.</b><input data-k="${b}pt" value="${esc(t.pt)}" placeholder="จุดตรวจ เช่น เมนเบรกเกอร์ เฟส B ขาเข้า">${S.delT===key+'-'+i?`<button class="btn sm danger" data-act="rmthyes" data-g="${g.k}" data-u="${ui}" data-i="${i}">ยืนยันลบ</button>`:`<button class="btn sm ghost" data-act="rmth" data-g="${g.k}" data-u="${ui}" data-i="${i}">ลบ</button>`}</div>
+     <div class="vals">${TH_F.map(f=>fieldHTML(f,t,b)).join('')}</div>
+     <div class="thr" id="thr-${key}-${i}">${thBadge(c)}</div>
+     <div class="chips"><button class="chip ${c.manual?'':'on'}" data-act="thsev" data-k="${b}sev" data-v="">ประเมินอัตโนมัติ</button>${TH_LV.map((l,j)=>`<button class="chip ${c.manual&&c.lv===j?'on':''}" data-act="thsev" data-k="${b}sev" data-v="${j}">${l.l}</button>`).join('')}</div>
+     <div class="lab">ภาพความร้อน</div>${phs(b+'ir',t.ir)}<div class="lab">ภาพถ่ายจริงของจุดเดียวกัน</div>${phs(b+'vis',t.vis)}
+     <textarea data-k="${b}n" rows="2" placeholder="ผลการวิเคราะห์/ข้อเสนอแนะ (เว้นว่างได้ รายงานจะใส่คำแนะนำตามระดับให้)">${esc(t.n)}</textarea></div>`}).join('')}</div>`;
+}
+function rerenderTh(gk,ui){const g=TPL[S.cur.type].find(x=>x.k===gk),el=document.getElementById(`th-${gk}-${ui}`);if(el)el.outerHTML=thHTML(g,+ui)}
+function thermoBlocks(o){
+  const P=thPoints(o);if(!P.length)return[];const I=o.info,B=[],add=html=>B.push({html});
+  const pill=lv=>lv==null?'<span class="tpl" style="background:#9aa0a6;color:#fff">ยังไม่ประเมิน</span>':`<span class="tpl" style="background:${TH_LV[lv].c};color:${TH_LV[lv].f}">${TH_LV[lv].l}</span>`;
+  const cnt=[0,0,0,0,0];P.forEach(p=>{if(p.c.lv!=null)cnt[p.c.lv]++});const worst=Math.max(-1,...P.map(p=>p.c.lv??-1)),bad=cnt[2]+cnt[3]+cnt[4];
+  const addr=[I.f_addr&&'เลขที่ '+I.f_addr,I.f_road&&'ถนน'+I.f_road,I.f_tambon&&'ต.'+I.f_tambon,I.f_amphoe&&'อ.'+I.f_amphoe,I.f_prov&&'จ.'+I.f_prov].filter(Boolean).join(' ');
+  const M=[['สถานประกอบการ',I.f_name],['วันที่ตรวจ',thDate(I.th_date||I.date)],['ที่ตั้ง',addr],['ผู้ตรวจสอบ',I.eng_name],['กล้องที่ใช้',[I.th_cam,I.th_sn&&'S/N '+I.th_sn].filter(Boolean).join(' ')],['เลขทะเบียน กว.',I.eng_lic],['ค่า Emissivity',I.th_emis],['อุณหภูมิแวดล้อม',I.th_amb?I.th_amb+' °C':'']];
+  add(`<div class="thT"><div class="k">INFRARED THERMOGRAPHY INSPECTION REPORT</div><div class="h">รายงานผลการตรวจสอบด้วยกล้องถ่ายภาพความร้อน</div><div class="s">ระบบไฟฟ้าและบริภัณฑ์ไฟฟ้า${I.f_name?' · '+esc(I.f_name):''}</div></div>
+   <div class="thM">${M.map(([l,v])=>`<div><span>${l}</span><b>${esc(v)||'-'}</b></div>`).join('')}</div>
+   <div class="thS"><div style="--c:#15171a"><b>${P.length}</b><span>จุดตรวจทั้งหมด</span></div>${TH_LV.map((l,i)=>`<div style="--c:${l.c}"><b>${cnt[i]}</b><span>${l.l}</span></div>`).join('')}</div>
+   <div class="thV" style="--c:${worst<0?'#9aa0a6':TH_LV[worst].c}"><b>สรุปผล</b> ตรวจสอบทั้งหมด ${P.length} จุด ${worst<0?'ยังไม่ได้ระบุอุณหภูมิเพื่อประเมินระดับ':worst===0?'ไม่พบจุดที่มีอุณหภูมิผิดปกติ ระบบไฟฟ้าใช้งานได้ตามปกติ':bad?`พบจุดที่ต้องดำเนินการแก้ไข ${bad} จุด${cnt[4]?` โดยเป็นจุดที่ต้องแก้ไขทันที ${cnt[4]} จุด`:''}${cnt[1]?` และจุดที่ควรติดตาม ${cnt[1]} จุด`:''} รายละเอียดตามตารางและรายการแต่ละจุดในหน้าถัดไป`:`พบจุดที่ควรติดตาม ${cnt[1]} จุด ยังไม่พบจุดที่ต้องแก้ไข`}</div>
+   <div class="thH">เกณฑ์การประเมิน</div>
+   <table><thead><tr><th style="width:17%">ระดับ</th><th style="width:21%">ΔT เทียบจุดอ้างอิง</th><th style="width:21%">ΔT เทียบอุณหภูมิแวดล้อม</th><th>ความหมายและการดำเนินการ</th></tr></thead><tbody>
+    <tr><td class="ck">${pill(0)}</td><td class="ck">น้อยกว่า 1 °C</td><td class="ck">น้อยกว่า 1 °C</td><td>${TH_LV[0].d}</td></tr>
+    <tr><td class="ck">${pill(1)}</td><td class="ck">1 ถึง 3 °C</td><td class="ck">1 ถึง 10 °C</td><td>${TH_LV[1].d}</td></tr>
+    <tr><td class="ck">${pill(2)}</td><td class="ck">4 ถึง 15 °C</td><td class="ck">11 ถึง 20 °C</td><td>${TH_LV[2].d}</td></tr>
+    <tr><td class="ck">${pill(3)}</td><td class="ck">-</td><td class="ck">21 ถึง 40 °C</td><td>${TH_LV[3].d}</td></tr>
+    <tr><td class="ck">${pill(4)}</td><td class="ck">มากกว่า 15 °C</td><td class="ck">มากกว่า 40 °C</td><td>${TH_LV[4].d}</td></tr></tbody></table>
+   <p class="ss" style="color:#555">อ้างอิง ANSI/NETA MTS Table 100.18 จุดอ้างอิงคืออุปกรณ์ลักษณะเดียวกันที่รับโหลดใกล้เคียงกัน เช่น เฟสข้างเคียง เมื่อมีจุดอ้างอิงจะประเมินจากผลเทียบจุดอ้างอิง หากไม่มีจึงประเมินจากผลเทียบอุณหภูมิแวดล้อม</p>
+   <div class="thH">สรุปผลรายจุด</div>`);
+  const head=`<tr><th style="width:6%">ที่</th><th style="width:23%">อุปกรณ์</th><th>จุดตรวจ</th><th style="width:10%">สูงสุด (°C)</th><th style="width:10%">อ้างอิง (°C)</th><th style="width:9%">ΔT (°C)</th><th style="width:15%">ระดับ</th></tr>`;
+  P.forEach((p,i)=>B.push({table:'th',head,html:`<tr><td class="ck">${i+1}</td><td>${esc(p.un)}</td><td>${esc(p.t.pt)||'-'}</td><td class="n">${d1(p.c.mx)}</td><td class="n">${d1(p.c.rf??p.c.am)}</td><td class="n"><b>${d1(p.c.dR??p.c.dA)}</b></td><td class="ck">${pill(p.c.lv)}</td></tr>`}));
+  B.push({brk:1});
+  const im=p=>`<img src="${esc(phSrc(p.id))}">`,fig=(p,alt,cap)=>`<figure><div class="im ${p?'':'no'}">${p?im(p):alt}</div><figcaption>${cap}</figcaption></figure>`;
+  P.forEach((p,i)=>{const t=p.t,c=p.c,x=[...(t.ir||[]).slice(1),...(t.vis||[]).slice(1)].slice(0,4);
+    add(`<div class="thC"><div class="hd" style="--c:${c.lv==null?'#9aa0a6':TH_LV[c.lv].c}"><span class="no">${String(i+1).padStart(2,'0')}</span><div class="tt"><b>${esc(p.un)}</b><span>${esc(t.pt)||'จุดตรวจที่ '+(i+1)}</span></div>${pill(c.lv)}</div>
+     ${t.ir?.[0]||t.vis?.[0]?`<div class="im2">${fig(t.ir?.[0],'ไม่มีภาพความร้อน','ภาพความร้อน (Thermal image)')}${fig(t.vis?.[0],'ไม่มีภาพถ่ายจริง','ภาพถ่ายจริง (Visual image)')}</div>`:''}
+     ${x.length?`<div class="xs">${x.map(q=>`<div>${im(q)}</div>`).join('')}</div>`:''}
+     <div class="dt"><div><span>อุณหภูมิสูงสุด</span><b>${tc(c.mx)}</b></div><div><span>จุดอ้างอิง</span><b>${tc(c.rf)}</b></div><div><span>ΔT เทียบจุดอ้างอิง</span><b>${tc(c.dR)}</b></div><div><span>แวดล้อม</span><b>${tc(c.am)}</b></div><div><span>ΔT เทียบแวดล้อม</span><b>${tc(c.dA)}</b></div><div><span>โหลดขณะตรวจ</span><b>${esc(t.load)||'–'}</b></div></div>
+     <div class="an"><b>ผลการวิเคราะห์และข้อเสนอแนะ</b> ${t.n?esc(t.n).replace(/\n/g,'<br>'):c.lv==null?'-':TH_LV[c.lv].d+' '+TH_LV[c.lv].rec}</div></div>`)});
+  add(`<div class="thG"><div><div class="sgi">${o.sig?.eng?`<img src="${esc(o.sig.eng)}">`:''}</div><div>( ${esc(I.eng_name)||'&nbsp;'.repeat(40)} )</div><div>วิศวกรผู้ตรวจสอบ</div>${I.eng_lic?`<div>เลขทะเบียน ${esc(I.eng_lic)}</div>`:''}<div>วันที่ ${esc(thDate(I.th_date||o.sum.sign_date||I.date))}</div></div></div>`);
+  return B;
+}
+
 /* ====================== views ====================== */
 const app=$('#app');
 function render(){
@@ -343,6 +463,10 @@ function render(){
   if(S.view==='new')return renderNew();
   renderInsp();
 }
+const syncCard=()=>Sync.code?`<div class="card"><b>ซิงค์ระหว่างเครื่องเปิดอยู่</b><p class="note" style="margin:4px 0 8px">ทุกเครื่องที่ใส่รหัสเดียวกันจะเห็นงานตรวจ รูปถ่าย และข้อมูลวิศวกรชุดเดียวกัน แอปซิงค์ให้เองเมื่อมีสัญญาณ รหัสนี้คือกุญแจของข้อมูล อย่าส่งให้ผู้อื่น</p><div class="code">${esc(Sync.code)}</div><p class="note" id="syncst" style="margin:6px 0 10px">${Sync.text()}</p>
+   <div class="row">${S.syncOff?`<span>เลิกซิงค์เครื่องนี้? ข้อมูลในเครื่องยังอยู่ครบ</span><button class="btn sm danger" data-act="syncoffyes">เลิกซิงค์</button><button class="btn sm ghost" data-act="syncoffno">ยกเลิก</button>`:`<button class="btn sm pri" data-act="syncnow">ซิงค์ตอนนี้</button><button class="btn sm" data-act="synclink">คัดลอกลิงก์สำหรับอีกเครื่อง</button><button class="btn sm ghost" data-act="syncoff">เลิกซิงค์เครื่องนี้</button>`}</div></div>`
+  :`<div class="card"><b>ซิงค์ระหว่างคอมกับมือถือ</b><p class="note" style="margin:4px 0 10px">เครื่องแรกกด “เปิดใช้ซิงค์” เพื่อสร้างรหัส แล้วนำรหัสหรือลิงก์ไปเปิดในอีกเครื่อง งานตรวจและรูปถ่ายจะตรงกันทุกเครื่องโดยอัตโนมัติ</p>
+   <div class="row"><button class="btn sm pri" data-act="syncnew">เปิดใช้ซิงค์ (สร้างรหัสใหม่)</button></div><div class="row" style="margin-top:10px;flex-wrap:nowrap"><input id="syncin" placeholder="มีรหัสแล้ว ใส่รหัสที่นี่" autocapitalize="characters" autocomplete="off"><button class="btn sm" data-act="syncjoin" style="flex:none">เชื่อมต่อ</button></div></div>`;
 function renderHome(){
   const L=[...S.list].sort((a,b)=>(b.updated||0)-(a.updated||0));
   const hasProf=!!S.profile?.eng_name;
@@ -355,7 +479,8 @@ function renderHome(){
      <h3>${esc(o.info?.f_name||'(ยังไม่ระบุชื่อโรงงาน)')}</h3>${tallyHTML(o)}
      <div class="cnt"><span><i class="dot" style="background:var(--ok)"></i>ใช้ได้ <b>${c.ok}</b></span><span><i class="dot" style="background:var(--imp)"></i>ควรปรับปรุง <b>${c.imp}</b></span><span><i class="dot" style="background:var(--fix)"></i>ต้องแก้ไข <b>${c.fix}</b></span><span class="meta">ยังไม่ตรวจ ${c.todo}</span></div>
      <div class="row">${S.del===o.id?`<span>ลบงานนี้ถาวร?</span><button class="btn sm danger" data-act="delyes" data-id="${o.id}">ลบ</button><button class="btn sm ghost" data-act="delno">ยกเลิก</button>`:`<button class="btn sm pri" data-act="open" data-id="${o.id}">เปิด</button><button class="btn sm ghost" data-act="dup" data-id="${o.id}">ทำซ้ำสำหรับปีถัดไป</button><button class="btn sm ghost" data-act="del" data-id="${o.id}">ลบ</button>`}</div></div>`}).join(''):`<div class="empty"><p style="font-size:18px;color:var(--ink);margin:0 0 6px"><b>ยังไม่มีงานตรวจ</b></p>กด “เริ่มตรวจใหม่” แล้วเลือกแบบฟอร์มที่ต้องการ</div>`}</div>
-   ${S.loaded?`<div class="card" style="margin-bottom:40px"><b>ข้อมูลเก็บอยู่ในเครื่องนี้</b><p class="note" style="margin:4px 0 10px">งานตรวจ รูปถ่าย และลายเซ็นทั้งหมดบันทึกไว้ในเบราว์เซอร์ของเครื่องนี้ ใช้ได้แม้ไม่มีสัญญาณ ควรสำรองข้อมูลเป็นไฟล์เป็นระยะ เพื่อย้ายไปเครื่องอื่นหรือกันข้อมูลหาย${S.persist===false?' (เบราว์เซอร์นี้ยังไม่ยืนยันการเก็บถาวร แนะนำให้เพิ่มแอปไว้ที่หน้าจอโฮม)':''}</p>
+   ${S.loaded?syncCard():''}
+   ${S.loaded?`<div class="card" style="margin:12px 0 40px"><b>ข้อมูลเก็บอยู่ในเครื่องนี้</b><p class="note" style="margin:4px 0 10px">งานตรวจ รูปถ่าย และลายเซ็นทั้งหมดบันทึกไว้ในเบราว์เซอร์ของเครื่องนี้ ใช้ได้แม้ไม่มีสัญญาณ ควรสำรองข้อมูลเป็นไฟล์เป็นระยะ เพื่อย้ายไปเครื่องอื่นหรือกันข้อมูลหาย${S.persist===false?' (เบราว์เซอร์นี้ยังไม่ยืนยันการเก็บถาวร แนะนำให้เพิ่มแอปไว้ที่หน้าจอโฮม)':''}</p>
    <div class="row"><button class="btn sm" data-act="backup">สำรองข้อมูลเป็นไฟล์</button><button class="btn sm ghost" data-act="restore">นำเข้าไฟล์สำรอง</button></div></div>`:''}</div>`;
 }
 function renderNew(){
@@ -411,7 +536,7 @@ function groupHTML(g){
       :`<b>${esc(g.unit)} ${ui+1}</b><input style="width:150px" data-k="groups.${g.k}.${ui}.nm" value="${esc(unitNm(u))}" placeholder="ชื่อ/รหัส (ถ้ามี)">`):''}
      <span style="flex:1"></span><button class="btn sm ghost" data-act="allok" data-g="${g.k}" data-u="${ui}">ข้อที่ว่าง = ใช้ได้</button>${g.rep?(S.delU===g.k+ui?`<button class="btn sm danger" data-act="rmunityes" data-g="${g.k}" data-u="${ui}">ยืนยันลบ</button>`:`<button class="btn sm ghost" data-act="rmunit" data-g="${g.k}" data-u="${ui}">ลบ</button>`):''}</div>
      ${g.uf?`<div class="vals">${g.uf.map(f=>fieldHTML(f,u,`groups.${g.k}.${ui}.`)).join('')}</div>`:''}
-     <div>${g.items.map(it=>itemHTML(g,ui,it)).join('')}</div></div>`).join('')}
+     <div>${g.items.map(it=>itemHTML(g,ui,it)).join('')}</div>${thHTML(g,ui)}</div>`).join('')}
    ${!abs&&g.rep?`<div class="unit"><button class="btn sm" data-act="addunit" data-g="${g.k}">+ เพิ่ม${g.named?'บริภัณฑ์ไฟฟ้า':esc(g.unit.replace('ที่',''))}</button>${g.k==='sub'?'<span class="note"> แบบฟอร์มกำหนด 1 ชุดต่อ 1 แผงย่อย</span>':''}</div>`:''}</div>`;
 }
 function itemHTML(g,ui,it){
@@ -427,7 +552,7 @@ function itemHTML(g,ui,it){
 }
 const uplHTML=path=>(S.upl[path]||[]).map(u=>`<span class="ph up"><img src="${u}" alt=""></span>`).join('');
 function rerenderItem(key){const [gk,ui,id]=key.split('|');const g=TPL[S.cur.type].find(x=>x.k===gk),it=g.items.find(x=>x.id===id);const el=document.getElementById(`it-${gk}-${ui}-${id}`);if(el)el.outerHTML=itemHTML(g,+ui,it);refreshTop()}
-function rerenderPath(path){if(path==='gen'){if(S.tab==='info')renderTab();return}const m=/^groups\.(\w+)\.(\d+)\.it\.(\w+)\./.exec(path);if(m&&S.tab==='check')rerenderItem(`${m[1]}|${m[2]}|${m[3]}`)}
+function rerenderPath(path){if(path==='gen'){if(S.tab==='info')renderTab();return}const t=/^groups\.(\w+)\.(\d+)\.th\./.exec(path);if(t){if(S.tab==='check')rerenderTh(t[1],t[2]);return}const m=/^groups\.(\w+)\.(\d+)\.it\.(\w+)\./.exec(path);if(m&&S.tab==='check')rerenderItem(`${m[1]}|${m[2]}|${m[3]}`)}
 
 function sumHTML(){
   const o=S.cur,c=counts(o),W=o.type==='dlpw',q2=o.info.q==='(2) นิติบุคคล';
@@ -453,10 +578,10 @@ function sumHTML(){
 }
 function repTabHTML(){
   const o=S.cur,n=allItems(o).reduce((a,x)=>a+(x.r.ph||[]).length,0)+(o.gen||[]).length;
-  const opt=o.rep||{def:true,photos:true};
-  return`<div class="sec"><h2>รายงานและใบรับรอง</h2><p class="note">${esc(TYPES[o.type].name)} ตามด้วย${opt.def?'รายการข้อบกพร่อง':''}${opt.def&&opt.photos?' และ':''}${opt.photos?`ภาคผนวกรูปถ่าย (${n} รูป)`:''}</p>
-   <div class="chips" style="margin:10px 0"><button class="chip ${opt.def?'on':''}" data-act="ropt" data-v="def">รายการข้อบกพร่องและข้อเสนอแนะ</button><button class="chip ${opt.photos?'on':''}" data-act="ropt" data-v="photos">ภาคผนวกรูปถ่าย</button></div>
-   <div class="row"><button class="btn pri" data-act="pdf" id="pdfb">สร้างและดาวน์โหลด PDF</button><button class="btn" data-act="share" id="pdfsh" hidden>แชร์ไฟล์ (LINE/อีเมล)</button><span class="note" id="pdfs"></span></div>
+  const opt=o.rep||{def:true,photos:true},tn=thPoints(o).length,thOn=tn&&opt.thermo!==false;
+  return`<div class="sec"><h2>รายงานและใบรับรอง</h2><p class="note">${esc(TYPES[o.type].name)} ตามด้วย${[opt.def&&'รายการข้อบกพร่อง',opt.photos&&`ภาคผนวกรูปถ่าย (${n} รูป)`,thOn&&`รายงานส่องร้อน (${tn} จุด)`].filter(Boolean).join(' และ')}</p>
+   <div class="chips" style="margin:10px 0"><button class="chip ${opt.def?'on':''}" data-act="ropt" data-v="def">รายการข้อบกพร่องและข้อเสนอแนะ</button><button class="chip ${opt.photos?'on':''}" data-act="ropt" data-v="photos">ภาคผนวกรูปถ่าย</button>${tn?`<button class="chip ${thOn?'on':''}" data-act="ropt" data-v="thermo">รายงานส่องร้อน</button>`:''}</div>
+   <div class="row"><button class="btn pri" data-act="pdf" id="pdfb">สร้างและดาวน์โหลด PDF</button>${tn?`<button class="btn" data-act="pdfth">PDF เฉพาะรายงานส่องร้อน</button>`:''}<button class="btn" data-act="share" id="pdfsh" hidden>แชร์ไฟล์ (LINE/อีเมล)</button><span class="note" id="pdfs"></span></div>
    <div class="bar" style="margin-top:10px" hidden id="pdfbar"><i></i></div></div><div class="prev" id="prev"><div class="empty">กำลังจัดหน้า…</div></div>`;
 }
 
@@ -736,17 +861,20 @@ function formPages(o){
   return out;
 }
 // builds every report page into host: official form pages first, then the defect list and photo appendix
-function buildPages(host,o){
+function buildPages(host,o,only){
   host.innerHTML='';
   const pr=document.createElement('div');pr.style.cssText='position:absolute;visibility:hidden;font:100px/1 "TH Sarabun New"';pr.innerHTML='ก<span style="display:inline-block;width:1px;height:0"></span>';host.append(pr);
   const k=(pr.lastChild.getBoundingClientRect().top-pr.getBoundingClientRect().top)/100||.75;pr.remove();   // where the text baseline sits inside a line box
-  const pages=formPages(o).map(P=>{const pg=document.createElement('div');pg.className='pg fp';pg.style.setProperty('--k',k.toFixed(4));
+  const pages=(only==='th'?[]:formPages(o)).map(P=>{const pg=document.createElement('div');pg.className='pg fp';pg.style.setProperty('--k',k.toFixed(4));
     pg.innerHTML=`<img class="bg" src="forms/${o.type}-${P.n}.png">${P.h.join('')}`;host.append(pg);return pg});
   // long values shrink to stay inside their dotted line or comment cell
   pages.forEach(pg=>{pg.querySelectorAll('.ft').forEach(e=>{let f=parseFloat(e.style.fontSize);const m=f*.55;while(e.scrollWidth>e.clientWidth+1&&f>m){f-=.5;e.style.fontSize=f+'px'}});
     pg.querySelectorAll('.fnt').forEach(e=>{let f=14;while(e.scrollHeight>e.clientHeight+1&&f>9){f-=.5;e.style.fontSize=f+'px'}})});
-  const B=blocks(o),i=B.findIndex(b=>b.mark);let X=B.slice(i+1);while(X.length&&X[0].brk)X.shift();
+  const B=only==='th'?[]:blocks(o),i=B.findIndex(b=>b.mark);let X=B.slice(i+1);while(X.length&&X[0].brk)X.shift();
   if(X.length)pages.push(...paginate(host,X,o.type,true));
+  // thermal scan report: its own page style with a running header
+  const T=only==='th'||o.rep?.thermo!==false?thermoBlocks(o):[];
+  if(T.length){const tp=paginate(host,T,'th',true);tp.forEach((p,j)=>{p.firstChild.innerHTML=`<b>รายงานผลการตรวจสอบด้วยกล้องถ่ายภาพความร้อน</b><span>${esc(o.info.f_name||'')} · หน้า ${j+1}/${tp.length}</span>`});pages.push(...tp)}
   return pages;
 }
 function daysBetween(a,b){const x=pd(a),y=pd(b);if(!x)return'';if(!y)return'1';return String(Math.round((Date.UTC(y.y,y.m-1,y.d)-Date.UTC(x.y,x.m-1,x.d))/864e5)+1)}
@@ -789,21 +917,21 @@ function buildPreview(){
 }
 let libs;const loadJS=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)});
 const loadLibs=()=>libs||(libs=Promise.all([loadJS('vendor/html2canvas.min.js'),loadJS('vendor/jspdf.umd.min.js')]).catch(e=>{libs=null;throw e}));
-async function makePdf(){
+async function makePdf(only){
   const btn=$('#pdfb'),st=$('#pdfs'),bar=$('#pdfbar');btn.disabled=true;bar.hidden=false;const prog=f=>{bar.firstChild.style.width=Math.round(f*100)+'%'};
   const host=document.createElement('div');host.style.cssText='position:fixed;left:-12000px;top:0;width:794px';document.body.append(host);
   try{
     await flush();st.textContent='กำลังเตรียม…';prog(.03);await loadLibs();await document.fonts.ready;
     await Promise.all(['400','700'].map(w=>document.fonts.load(`${w} 20px "TH Sarabun New"`,'ทดสอบ')));
-    const pages=buildPages(host,S.cur);
+    const pages=buildPages(host,S.cur,only);
     await Promise.all([...host.querySelectorAll('img')].map(im=>im.complete?0:new Promise(r=>{im.onload=im.onerror=r})));
     const pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4',compress:true});
     for(let i=0;i<pages.length;i++){st.textContent=`กำลังสร้างหน้า ${i+1}/${pages.length}`;
       const c=await window.html2canvas(pages[i],{scale:2,backgroundColor:'#ffffff',useCORS:true,logging:false,width:794,height:1123,windowWidth:794});
       if(i)pdf.addPage();pdf.addImage(c.toDataURL('image/jpeg',.88),'JPEG',0,0,210,297,undefined,'FAST');prog((i+1)/pages.length)}
     const blob=pdf.output('blob');window.__pdf=blob;
-    const I=S.cur.info,name=`${S.cur.type==='diw'?'รายงานตรวจไฟฟ้า-กรอ':'บันทึกตรวจไฟฟ้า-กสร'}-${(I.f_name||'โรงงาน').replace(/[\\/:*?"<>|]/g,'').slice(0,60)}-${I.date||today()}.pdf`;
-    S.lastPdf={blob,name};saveBlob(blob,`${S.cur.type==='diw'?'DIW':'DLPW'}-Electrical-Report_${I.date||today()}_${S.cur.id.slice(-5)}.pdf`);st.textContent=`สร้าง PDF แล้ว (${pages.length} หน้า)`;
+    const I=S.cur.info,name=`${only==='th'?'รายงานส่องร้อน':S.cur.type==='diw'?'รายงานตรวจไฟฟ้า-กรอ':'บันทึกตรวจไฟฟ้า-กสร'}-${(I.f_name||'โรงงาน').replace(/[\\/:*?"<>|]/g,'').slice(0,60)}-${I.date||today()}.pdf`;
+    S.lastPdf={blob,name};saveBlob(blob,`${only==='th'?'Thermography':S.cur.type==='diw'?'DIW-Electrical':'DLPW-Electrical'}-Report_${I.date||today()}_${S.cur.id.slice(-5)}.pdf`);st.textContent=`สร้าง PDF แล้ว (${pages.length} หน้า)`;
     const sh=$('#pdfsh');if(sh)sh.hidden=!canShareFile(blob,name);
   }catch(e){console.error(e);st.textContent='สร้าง PDF ไม่สำเร็จ ลองใหม่อีกครั้ง'}
   finally{host.remove();btn.disabled=false;setTimeout(()=>{bar.hidden=true},1500)}
@@ -860,20 +988,22 @@ function trimSig(cv){const ctx=cv.getContext('2d'),{width:w,height:h}=cv,d=ctx.g
 /* ====================== events ====================== */
 app.addEventListener('input',e=>{const k=e.target.dataset?.k;if(!k)return;
   if(k.startsWith('P:')){S.profile[k.slice(2)]=e.target.value;saveProfileSoon();return}
-  setP(S.cur,k,e.target.value);queueSave();if(k==='info.f_name')refreshTop()});
+  setP(S.cur,k,e.target.value);queueSave();if(k==='info.f_name')refreshTop();
+  const tm=/^groups\.(\w+)\.(\d+)\.th\.(\d+)\.(tmax|tref|tamb)$/.exec(k);   // live severity while typing temperatures
+  if(tm){const c=thCalc(S.cur.groups[tm[1]][tm[2]].th[tm[3]],S.cur),key=`${tm[1]}-${tm[2]}-${tm[3]}`,x=document.getElementById('thr-'+key);if(x)x.innerHTML=thBadge(c);document.getElementById('thp-'+key)?.style.setProperty('--lc',c.lv!=null?TH_LV[c.lv].c:'var(--line)')}});
 app.addEventListener('click',async e=>{
   const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,d=b.dataset;
   switch(a){
     case'home':if(S.cur)await flush();S.view='home';S.cur=null;S.del=null;render();scrollTo(0,0);break;
     case'profile':S.view='profile';render();scrollTo(0,0);break;
     case'new':S.view='new';render();break;
-    case'create':{const o=newInsp(d.type);S.cur=o;S.view='insp';S.tab='info';render();scrollTo(0,0);flush();break}
-    case'open':{const o=S.list.find(x=>x.id===d.id);if(!o)return;await loadPhotos(o);S.cur=clone(o);S.view='insp';S.tab='info';render();scrollTo(0,0);break}
+    case'create':{const o=newInsp(d.type);S.cur=o;S.view='insp';S.tab='info';render();scrollTo(0,0);dirty=true;flush();break}
+    case'open':{const o=S.list.find(x=>x.id===d.id);if(!o)return;await loadPhotos(o);S.cur=clone(o);dirty=false;S.view='insp';S.tab='info';render();scrollTo(0,0);break}
     case'dup':{const src=S.list.find(x=>x.id===d.id);if(!src)return;const o=clone(src);o.id=uid();o.created=o.updated=Date.now();o.info.last_date=src.info.date;o.info.date=today();o.info.date_to='';o.info.days='';
-      Object.values(o.groups).forEach(us=>us.forEach(u=>Object.values(u.it||{}).forEach(r=>{delete r.r;delete r.n;delete r.ph})));o.gen=[];o.sum={result:'',days:'',general:'',comments:''};o.sig={eng:S.profile?.sig||''};
-      S.cur=o;S.view='insp';S.tab='info';render();flush();toast('คัดลอกข้อมูลโรงงานและอุปกรณ์แล้ว ผลตรวจเริ่มใหม่');break}
+      Object.values(o.groups).forEach(us=>us.forEach(u=>{Object.values(u.it||{}).forEach(r=>{delete r.r;delete r.n;delete r.ph});if(u.th)u.th=u.th.map(t=>({id:uid(),pt:t.pt,ir:[],vis:[]}))}));o.gen=[];o.sum={result:'',days:'',general:'',comments:''};o.sig={eng:S.profile?.sig||''};
+      S.cur=o;S.view='insp';S.tab='info';render();dirty=true;flush();toast('คัดลอกข้อมูลโรงงานและอุปกรณ์แล้ว ผลตรวจเริ่มใหม่');break}
     case'del':S.del=d.id;render();break;case'delno':S.del=null;render();break;
-    case'delyes':{try{await Store.remove(d.id);S.list=S.list.filter(x=>x.id!==d.id);S.del=null;render()}catch{toast('ลบไม่สำเร็จ')}break}
+    case'delyes':{try{const x=S.list.find(x=>x.id===d.id);if(x)await Sync.tombstone(x);await Store.remove(d.id);S.list=S.list.filter(x=>x.id!==d.id);S.del=null;render()}catch{toast('ลบไม่สำเร็จ')}break}
     case'tab':S.tab=d.tab;$('.tabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.tab===S.tab));renderTab();scrollTo(0,0);break;
     case'pick':{const k=d.k,isP=k.startsWith('P:'),obj=isP?S.profile:S.cur,path=isP?k.slice(2):k;let v=getP(obj,path);
       if(d.multi){v=Array.isArray(v)?[...v]:[];v=v.includes(d.v)?v.filter(x=>x!==d.v):[...v,d.v]}else v=v===d.v?'':d.v;
@@ -895,8 +1025,20 @@ app.addEventListener('click',async e=>{
       S.cur.sum.comments=defs.map((x,i)=>{const un=unitName(x.g,x.u,x.ui);return`${i+1}. ${x.it.c} ${x.it.l.replace('{n}',uno(x.g,x.u,x.ui))}${un&&!x.it.l.includes('{n}')?' ('+un+')':''} [${ST[x.r.r]}]${x.r.n?' '+x.r.n.replace(/\n/g,' '):''}`}).join('\n');
       if(S.cur.type==='diw'&&!S.cur.sum.general)S.cur.sum.general=defs.some(x=>x.r.r==='fix')?'ระบบไฟฟ้าโดยรวมอยู่ในสภาพใช้งานได้ พบบางรายการต้องแก้ไขตามรายการข้อบกพร่องที่แนบ':'ระบบไฟฟ้าโดยรวมอยู่ในสภาพดี ใช้งานได้อย่างปลอดภัย มีข้อเสนอแนะให้ปรับปรุงบางรายการ';
       queueSave();renderTab();break}
-    case'ropt':{S.cur.rep=S.cur.rep||{def:true,photos:true};S.cur.rep[d.v]=!S.cur.rep[d.v];queueSave();renderTab();break}
+    case'ropt':{S.cur.rep=S.cur.rep||{def:true,photos:true};S.cur.rep[d.v]=d.v==='thermo'?S.cur.rep.thermo===false:!S.cur.rep[d.v];queueSave();renderTab();break}
     case'pdf':makePdf();break;
+    case'pdfth':makePdf('th');break;
+    case'addth':{const u=S.cur.groups[d.g][+d.u];(u.th=u.th||[]).push({id:uid(),pt:'',ir:[],vis:[]});queueSave();rerenderTh(d.g,d.u);break}
+    case'rmth':S.delT=`${d.g}-${d.u}-${d.i}`;rerenderTh(d.g,d.u);break;
+    case'rmthyes':{const u=S.cur.groups[d.g][+d.u],t=u.th.splice(+d.i,1)[0];S.delT=null;[...(t.ir||[]),...(t.vis||[])].forEach(p=>Store.delPhoto(p.id).catch(()=>{}));queueSave();rerenderTh(d.g,d.u);break}
+    case'thsev':{setP(S.cur,d.k,d.v);queueSave();const m=/^groups\.(\w+)\.(\d+)\.th\./.exec(d.k);rerenderTh(m[1],m[2]);break}
+    case'syncnew':await Sync.setCode(Sync.gen());Sync.run(true);break;
+    case'syncjoin':{const c=Sync.norm($('#syncin').value);if(!c){toast('รหัสต้องยาวอย่างน้อย 12 ตัวอักษร');break}await Sync.setCode(c);Sync.run(true);break}
+    case'syncnow':Sync.run(true);break;
+    case'synclink':{const u=location.origin+location.pathname+'#sync='+Sync.code;try{await navigator.clipboard.writeText(u);toast('คัดลอกลิงก์แล้ว เปิดลิงก์นี้ในอีกเครื่องเพื่อเชื่อมต่อ')}catch{toast(u)}break}
+    case'syncoff':S.syncOff=true;render();break;
+    case'syncoffno':S.syncOff=false;render();break;
+    case'syncoffyes':S.syncOff=false;await Sync.setCode('');break;
     case'share':{const L=S.lastPdf;if(!L)break;try{await navigator.share({files:[new File([L.blob],L.name,{type:'application/pdf'})],title:L.name})}catch(e){if(e?.name!=='AbortError')toast('แชร์ไม่สำเร็จ ใช้ไฟล์ที่ดาวน์โหลดแทน')}break}
     case'backup':backup();break;
     case'restore':$('#fRes').click();break;
@@ -925,9 +1067,63 @@ $('#fRes').addEventListener('change',async e=>{const f=e.target.files[0];e.targe
     await Store.subscribe();toast(`นำเข้า ${n} งานแล้ว`)}catch(err){console.error(err);toast('ไฟล์นี้ไม่ใช่ไฟล์สำรองของแอปนี้')}});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 
+/* ====================== sync between devices (Netlify function + Blobs) ====================== */
+// Every device that holds the same sync code shares one set of data. Newest change of a job wins.
+const kvGet=k=>tx('kv','readonly',os=>os.get(k)),kvSet=(k,v)=>tx('kv','readwrite',os=>os.put(v,k));
+const Sync={code:'',meta:{ph:{}},tomb:{},busy:false,st:'',at:0,T:null,
+  MSG:{run:'กำลังซิงค์…',off:'ออฟไลน์อยู่ จะซิงค์เองเมื่อมีสัญญาณ',nofn:'เว็บนี้ยังไม่ได้เปิดระบบซิงค์ ต้องเชื่อม GitHub กับ Netlify ก่อน',err:'ซิงค์ไม่สำเร็จ จะลองใหม่อัตโนมัติ'},
+  norm(c){const s=String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');return s.length<12?'':s.match(/.{1,4}/g).join('-')},
+  gen(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';return this.norm([...crypto.getRandomValues(new Uint8Array(16))].map(b=>A[b%32]).join(''))},
+  async init(){this.code=(await kvGet('sync_code'))||'';this.meta=(await kvGet('sync_meta'))||{ph:{}};this.tomb=(await kvGet('sync_tomb'))||{};
+    const m=/[#&]sync=([\w-]{12,80})/.exec(location.hash);if(m){history.replaceState(null,'',location.pathname);const c=this.norm(m[1]);if(c&&c!==this.code)await this.setCode(c)}},
+  async setCode(c){this.code=c;this.meta={ph:{}};this.st='';await kvSet('sync_code',c);await kvSet('sync_meta',this.meta);if(S.view==='home')render()},
+  text(){return this.st==='ok'?`ซิงค์ล่าสุด ${new Date(this.at).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})} น.`:this.MSG[this.st]||'ยังไม่ได้ซิงค์'},
+  set(st){this.st=st;if(st==='ok')this.at=Date.now();const e=$('#syncst');if(e)e.textContent=this.text()},
+  api(path,opt={}){return fetch('/api/sync/'+path,{cache:'no-store',...opt,headers:{'x-sync-code':this.code,...(opt.headers||{})}})},
+  soon(ms=4000){if(!this.code)return;clearTimeout(this.T);this.T=setTimeout(()=>this.run(),ms)},
+  async tombstone(o){if(!this.code)return;this.tomb[o.id]={u:Date.now(),ph:photoIds(o)};await kvSet('sync_tomb',this.tomb);this.soon(500)},
+  async push(o){
+    for(const pid of photoIds(o)){if(this.meta.ph[pid])continue;const b=await Store.getPhoto(pid).catch(()=>null);if(!b)continue;
+      const r=await this.api('photo/'+pid,{method:'PUT',body:b,headers:{'content-type':'image/jpeg'}});if(!r.ok)throw r.status;this.meta.ph[pid]=1}
+    const r=await this.api('doc/'+o.id,{method:'PUT',body:JSON.stringify(o),headers:{'content-type':'application/json'}});if(!r.ok&&r.status!==409)throw r.status},
+  async pull(id){
+    const r=await this.api('doc/'+id);if(!r.ok)throw r.status;const o=await r.json();
+    for(const pid of photoIds(o)){if(await Store.getPhoto(pid).catch(()=>null)){this.meta.ph[pid]=1;continue}
+      const p=await this.api('photo/'+pid);if(!p.ok)continue;await Store.putPhoto(pid,await p.blob());this.meta.ph[pid]=1}
+    if(S.cur?.id===id&&dirty)return false;   // the person is typing in this job right now: their newer change goes up on the next round
+    await Store.save(o);
+    if(S.cur?.id===id){await loadPhotos(o);S.cur=clone(o);const y=scrollY;renderInsp();scrollTo(0,y);toast('อัปเดตงานนี้จากอีกเครื่องแล้ว')}
+    return true},
+  async run(manual){
+    if(!this.code||this.busy)return;if(!navigator.onLine){this.set('off');return}
+    this.busy=true;this.set('run');let n=0;
+    try{
+      if(S.cur)await flush();
+      const r=await this.api('index');if(r.status===404||r.status===405||!(r.headers.get('content-type')||'').includes('json'))throw'nofn';if(!r.ok)throw r.status;
+      const idx=await r.json(),local=new Map(((await tx('insp','readonly',os=>os.getAll()))||[]).map(o=>[o.id,o]));
+      for(const [id,rm] of Object.entries(idx.docs)){const l=local.get(id),lu=l?.updated||0,tb=this.tomb[id];
+        if(rm.d){if(l&&rm.u>=lu){if(S.cur?.id===id){S.cur=null;S.view='home'}await Store.remove(id);n++}else if(l)await this.push(l);delete this.tomb[id]}
+        else if(!l){if(tb&&tb.u>=rm.u){const x=await this.api('doc/'+id,{method:'DELETE',body:JSON.stringify(tb),headers:{'content-type':'application/json'}});if(!x.ok)throw x.status;delete this.tomb[id]}else{delete this.tomb[id];if(await this.pull(id))n++}}
+        else if(rm.u>lu){if(await this.pull(id))n++}
+        else if(rm.u<lu)await this.push(l)}
+      for(const [id,l] of local)if(!idx.docs[id])await this.push(l);
+      for(const id of Object.keys(this.tomb))if(!idx.docs[id])delete this.tomb[id];
+      const lp=S.profile?._u||0;
+      if(idx.profile>lp){const p=await(await this.api('profile')).json();if(p&&p._u){S.profile=p;await kvSet('profile',clone(p));n++}}
+      else if(lp>idx.profile&&S.profile?.eng_name){const x=await this.api('profile',{method:'PUT',body:JSON.stringify(S.profile),headers:{'content-type':'application/json'}});if(!x.ok)throw x.status}
+      await kvSet('sync_meta',this.meta);await kvSet('sync_tomb',this.tomb);
+      if(n){S.list=(await tx('insp','readonly',os=>os.getAll()))||[];if(S.view==='home'||S.view==='profile'&&!pT)render()}
+      this.set('ok');if(manual)toast(n?`ซิงค์แล้ว รับข้อมูลใหม่ ${n} รายการ`:'ซิงค์แล้ว ข้อมูลตรงกันทุกเครื่อง');
+    }catch(e){if(e!=='nofn')console.error('sync',e);this.set(e==='nofn'?'nofn':'err');if(manual)toast(this.MSG[this.st]);kvSet('sync_meta',this.meta).catch(()=>{})}
+    this.busy=false}
+};
+addEventListener('online',()=>Sync.soon(1000));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)Sync.soon(800)});
+setInterval(()=>{if(!document.hidden)Sync.run()},60000);
+
 /* ====================== boot ====================== */
 render();
-Store.init().then(()=>Store.subscribe()).catch(e=>{console.error(e);app.innerHTML='<div class="wrap" style="padding:40px 16px">เปิดฐานข้อมูลในเครื่องไม่ได้ ลองปิดโหมดไม่ระบุตัวตน (Private) แล้วเปิดใหม่</div>'});
+Store.init().then(()=>Store.subscribe()).then(()=>Sync.init()).then(()=>{if(Sync.code&&S.view==='home')render();Sync.run()}).catch(e=>{console.error(e);app.innerHTML='<div class="wrap" style="padding:40px 16px">เปิดฐานข้อมูลในเครื่องไม่ได้ ลองปิดโหมดไม่ระบุตัวตน (Private) แล้วเปิดใหม่</div>'});
 }
 </script>
 </body></html>
