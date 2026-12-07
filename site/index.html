@@ -646,8 +646,8 @@ function sumHTML(){
    <div class="sec"><h2>ลงนาม</h2><div class="sigs">
    ${W&&q2?sigBox('jur','นิติบุคคล (ม.11) / ผู้กระทำการแทน',o.info.jur_name):''}
    ${sigBox('eng',W?(q2?'บุคลากรวิศวกร ผู้ทดสอบ':'ผู้ทดสอบ (ม.9)'):'วิศวกรผู้ตรวจสอบ',o.info.eng_name)}
-   ${sigBox('owner',W?'นายจ้าง/ผู้กระทำการแทน':'ผู้ประกอบกิจการโรงงานหรือผู้รับมอบอำนาจ',o.info.owner_sign||o.info.f_owner)}</div>
-   <div class="grid" style="margin-top:12px"><div class="fld"><label for="x_sd">วันที่ลงนาม</label><input id="x_sd" type="date" data-k="sum.sign_date" value="${esc(o.sum.sign_date||o.info.date_to||o.info.date||'')}"></div></div>
+   ${sigBox('owner',W?'นายจ้าง/ผู้กระทำการแทน':'ผู้ประกอบกิจการโรงงานหรือผู้รับมอบอำนาจ',o.info.owner_sign)}</div>
+   <div class="grid" style="margin-top:12px"><div class="fld" style="grid-column:1/-1"><label for="x_os">ชื่อผู้มีอำนาจลงนามฝั่ง${W?'สถานประกอบกิจการ':'โรงงาน'} (ชื่อบุคคล พิมพ์ใต้ลายเซ็น)</label><input id="x_os" data-k="info.owner_sign" value="${esc(o.info.owner_sign||'')}" placeholder="เว้นว่างได้ ถ้าจะเขียนชื่อด้วยปากกาหลังพิมพ์"></div><div class="fld"><label for="x_sd">วันที่ลงนาม</label><input id="x_sd" type="date" data-k="sum.sign_date" value="${esc(o.sum.sign_date||o.info.date_to||o.info.date||'')}"></div></div>
    <p class="note">ให้ผู้ประกอบกิจการเซ็นบนมือถือเครื่องนี้ได้เลย หรือเว้นไว้ให้เซ็นบนกระดาษหลังพิมพ์</p>
    <button class="btn pri" style="margin-top:8px" data-act="tab" data-tab="rep">ไปออกรายงาน PDF ›</button></div>`;
 }
@@ -699,7 +699,7 @@ function blocks(o){
      ${L('','ตำบล/แขวง',V(I.f_tambon),'อำเภอ/เขต',V(I.f_amphoe),'จังหวัด',V(I.f_prov))}
      ${L('','โทรศัพท์',V(I.f_tel),'เมื่อวันที่',V(thDate(I.date),160))}<div class="gap"></div>
      <p class="ind">ข้าพเจ้าขอรับรองว่าได้ตรวจสอบระบบไฟฟ้าของโรงงานรายนี้แล้ว โดยมีสรุปผลการตรวจสอบ ทั้งนี้ ต้องมีการใช้งานอย่างถูกวิธีและมีการบำรุงรักษาตามหลักวิชาการ ข้าพเจ้าจึงลงลายมือชื่อไว้เป็นหลักฐาน</p><div class="gap"></div><div class="gap"></div>
-     <div class="sgr">${sigCol('owner',I.owner_sign||I.f_owner,'ผู้ประกอบกิจการโรงงานหรือผู้รับมอบอำนาจ',shDate(sd))}${sigCol('eng',I.eng_name,'วิศวกรผู้ตรวจสอบ',shDate(sd))}</div>
+     <div class="sgr">${sigCol('owner',I.owner_sign,'ผู้ประกอบกิจการโรงงานหรือผู้รับมอบอำนาจ',shDate(sd))}${sigCol('eng',I.eng_name,'วิศวกรผู้ตรวจสอบ',shDate(sd))}</div>
      <div class="gap"></div><div class="gap"></div>
      <div class="nt"><span><u><b>หมายเหตุ</b></u></span><div><div class="hg">๑. วิศวกรผู้ตรวจสอบต้องเป็นผู้ได้รับใบอนุญาตเป็นผู้ประกอบวิชาชีพวิศวกรรมควบคุม สาขาวิศวกรรมไฟฟ้า แขนงไฟฟ้ากำลัง ตามกฎหมายว่าด้วยวิศวกร</div><div class="hg">๒. ใช้เอกสารรับรองฉบับนี้ ๑ ฉบับ ต่อ ๑ ทะเบียนโรงงาน</div></div></div>`);
     B.push({brk:1});
@@ -810,7 +810,7 @@ function blocks(o){
      <div class="gap"></div>${L('','สรุปการประเมินสภาพการตรวจทั้งหมด:')}
      <div class="hg2">${CB(res==='ok')}<b>ใช้งานได้</b> ระบบและอุปกรณ์ไฟฟ้าสามารถใช้งานได้อย่างปลอดภัยโดยต้องมีการใช้งาน รวมทั้งการบำรุงรักษาอย่างถูกวิธีและตามหลักวิชาการทางด้านวิศวกรรมศาสตร์</div>
      ${L('i1',OP(res==='fix','<b>ใช้งานได้</b> แต่ต้องแก้ไขตามรายงานการตรวจสอบภายใน'),V(res==='fix'?o.sum.days:'',70,0),'วัน')}</div>
-     <div class="box"><div class="sgr">${sigCol('eng',I.eng_name,'วิศวกรผู้ตรวจสอบ',thDate(sd),'<b>ตรวจสอบโดย</b>')}${sigCol('owner',I.owner_sign||I.f_owner,'ผู้ประกอบกิจการโรงงานหรือผู้รับมอบอำนาจ',thDate(sd),'<b>รับทราบผลการตรวจสอบโดย</b>')}</div></div>
+     <div class="box"><div class="sgr">${sigCol('eng',I.eng_name,'วิศวกรผู้ตรวจสอบ',thDate(sd),'<b>ตรวจสอบโดย</b>')}${sigCol('owner',I.owner_sign,'ผู้ประกอบกิจการโรงงานหรือผู้รับมอบอำนาจ',thDate(sd),'<b>รับทราบผลการตรวจสอบโดย</b>')}</div></div>
      <p class="ss"><u><b>หมายเหตุ</b></u></p><p class="ss ind"><b>ใช้งานได้</b> หมายถึง การตรวจสอบอุปกรณ์ การติดตั้ง สภาพแวดล้อมรอบข้าง สถานที่ติดตั้งใช้งาน การบำรุงรักษา สภาพภายนอก ไม่ว่าจากการคำนวณ การวัดด้วยเครื่องมือหรือตรวจด้วยสายตา และหรือจากประสบการณ์ของวิศวกรผู้ตรวจสอบ ปรากฏว่า มีความปลอดภัยต่อการใช้งาน และไม่ก่อให้เกิดอันตรายต่อผู้ใช้งานและผู้ที่เกี่ยวข้อง รวมถึงไม่ก่อให้เกิดความเสียหายต่อโรงงาน</p>
      <p class="ss ind"><b>ต้องแก้ไข</b> หมายถึง ต้องดำเนินการปรับปรุงแก้ไขตามรายงานการตรวจสอบภายในระยะเวลาที่เหมาะสม ตามสภาพหรือการคาดหมายที่คาดว่าไม่มีความปลอดภัยเพียงพอ หากใช้งานต่อไปอาจเป็นอันตรายต่อผู้ใช้งานและผู้ที่เกี่ยวข้อง หรืออาจเกิดความเสียหายต่อโรงงานได้</p>`);
   }else{
@@ -825,7 +825,7 @@ function blocks(o){
      <div class="sigpage">${sl('ตามข้อ ๒ (๑) ลงชื่อ','eng',!q2,engFull,'บุคคลซึ่งได้รับใบสำคัญการขึ้นทะเบียนตามมาตรา ๙ เป็นผู้ทดสอบ')}
      ${sl('ตามข้อ ๒ (๒) ลงชื่อ','jur',q2,I.jur_name,'นิติบุคคลซึ่งได้รับใบอนุญาตตามมาตรา ๑๑ /หรือผู้กระทำการแทน')}
      ${sl('และลงชื่อ','eng',q2,engFull,'บุคลากรของนิติบุคคลตามข้อ ๒ (๒) ซึ่งเป็นวิศวกร<br>และได้รับใบอนุญาตประกอบวิชาชีพวิศวกรรมควบคุม เป็นผู้ทดสอบ')}
-     ${sl('ลงชื่อ','owner',true,I.owner_sign||I.f_owner,'นายจ้างของสถานประกอบกิจการ/ผู้กระทำการแทน')}</div>`);
+     ${sl('ลงชื่อ','owner',true,I.owner_sign,'นายจ้างของสถานประกอบกิจการ/ผู้กระทำการแทน')}</div>`);
   }
   const opt=o.rep||{def:true,photos:true};
   B.push({mark:1});
@@ -902,7 +902,7 @@ function formPages(o){
     let P=page(3);const d=pd(I.date),s=pd(sd);
     [I.eng_name,I.eng_age,I.eng_job,I.eng_addr,I.eng_moo,I.eng_soi,I.eng_road,I.eng_tambon,I.eng_amphoe,I.eng_prov,I.eng_tel,I.eng_level,I.eng_lic,thDate(I.eng_lic_from),thDate(I.eng_lic_to),
      I.f_name,I.f_owner,I.f_biz,I.f_reg,I.f_addr,I.f_moo,I.f_soi,I.f_road,I.f_tambon,I.f_amphoe,I.f_prov,I.f_tel,d?.d,d&&MON[d.m-1],d&&d.y+543].forEach((v,i)=>P.t(i,v));
-    P.sig(30,'owner');P.sig(31,'eng');P.t(32,I.owner_sign||I.f_owner);P.t(33,I.eng_name);
+    P.sig(30,'owner');P.sig(31,'eng');P.t(32,I.owner_sign);P.t(33,I.eng_name);
     if(s)[s.d,s.m,s.y+543,s.d,s.m,s.y+543].forEach((v,i)=>P.t(34+i,v));
     P=page(4);gen(P,[[8,I.tx_n],[9,I.tx_kva],[10,I.gen_n],[11,I.gen_kva],[12,I.peak_kw],[13,I.r1_name],[14,I.r1_pos],[15,I.r2_name],[16,I.r2_pos]]);
     P.c(2,I.haz==='มี');P.c(3,I.haz==='ไม่มี');['สมาคมวิศวกรรมสถานแห่งประเทศไทย ในพระบรมราชูปถัมภ์','การไฟฟ้านครหลวง','การไฟฟ้าส่วนภูมิภาค','อื่น ๆ'].forEach((x,i)=>P.c(4+i,(I.std||[]).includes(x)));P.t(18,(I.std||[]).includes('อื่น ๆ')?I.std_o:'');
@@ -914,7 +914,7 @@ function formPages(o){
     units('eq').forEach((u,i)=>{P=page(10);items(P,G.eq,u,i)});
     // summary block is printed once, on the last copy of the page that carries it
     P.t(5,thDate(I.date));P.lines([6,7,8,9,10],o.sum.general);P.c(0,res==='ok');P.c(1,res==='fix');P.t(11,res==='fix'?o.sum.days:'');
-    P.sig(12,'eng');P.sig(13,'owner');P.t(14,I.eng_name);P.t(15,I.owner_sign||I.f_owner);P.t(16,thDate(sd));P.t(17,thDate(sd));
+    P.sig(12,'eng');P.sig(13,'owner');P.t(14,I.eng_name);P.t(15,I.owner_sign);P.t(16,thDate(sd));P.t(17,thDate(sd));
   }else{
     const q2=I.q==='(2) นิติบุคคล';let P=page(1);
     [I.f_name,I.f_jreg,I.f_biz,I.f_owner,I.f_addr,I.f_soi,I.f_road,I.f_tambon,I.f_amphoe,I.f_prov,I.f_tel,thDate(I.last_date),thDate(I.date),thDate(I.date_to||I.date),I.days||daysBetween(I.date,I.date_to),
@@ -932,7 +932,7 @@ function formPages(o){
     P.c(0,res==='ok');P.c(1,res==='fix');P.t(5,res==='fix'?o.sum.days:'');P.lines([6,7,8,9,10,11,12,13,14,15,16,17,18],o.sum.comments);
     P=page(9);
     if(!q2){P.sig(0,'eng');P.t(1,shDate(sd));P.t(2,engFull)}else{P.sig(3,'jur');P.t(4,shDate(sd));P.t(5,I.jur_name);P.sig(6,'eng');P.t(7,shDate(sd));P.t(8,engFull)}
-    P.sig(9,'owner');P.t(10,shDate(sd));P.t(11,I.owner_sign||I.f_owner);
+    P.sig(9,'owner');P.t(10,shDate(sd));P.t(11,I.owner_sign);
   }
   return out;
 }
