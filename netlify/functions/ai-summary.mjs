@@ -86,12 +86,15 @@ export default async (req) => {
       on: env.OPENAI_API_KEY,
       async *run() {
         const client = new OpenAI();
-        const stream = await client.responses.create({
-          model: env.OPENAI_MODEL || "gpt-6.2-sol",
-          instructions: SYSTEM + JSON_ONLY,
-          input: user,
-          stream: true,
-        });
+        const base = { model: env.OPENAI_MODEL || "gpt-6.2-sol", instructions: SYSTEM + JSON_ONLY, input: user, stream: true };
+        // little reasoning keeps the answer inside the function time limit; a model that turns the option down is asked again without it
+        let stream;
+        try {
+          stream = await client.responses.create({ ...base, reasoning: { effort: "low" } });
+        } catch (e) {
+          if (e?.status !== 400) throw e;
+          stream = await client.responses.create(base);
+        }
         for await (const ev of stream) if (ev.type === "response.output_text.delta") yield ev.delta;
       },
     },
@@ -132,6 +135,7 @@ export default async (req) => {
         }
       }
       if (!done) ctrl.enqueue(enc.encode(`\n__ERROR__ ${errors.join(" | ")}`));
+      else ctrl.enqueue(enc.encode("\n__DONE__")); // lets the app tell a finished answer from one cut off by the time limit
       ctrl.close();
     },
   });

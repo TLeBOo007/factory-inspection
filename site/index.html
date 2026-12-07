@@ -1237,20 +1237,26 @@ async function aiSummary(){
   document.body.append(m);const ac=new AbortController();m.addEventListener('click',e=>{if(e.target.dataset?.x==='cancel'){ac.abort();m.remove()}});
   const fail=t=>{$('.mbox',m).innerHTML=`<b>ร่างไม่สำเร็จ</b><p class="note" style="margin:0">${t}</p><div class="row"><span style="flex:1"></span><button class="btn pri" data-x="cancel">ปิด</button></div>`};
   try{
-    await flush();
+    await flush();const t0=Date.now();
     const r=await Sync.api('../ai/summary',{method:'POST',body:JSON.stringify(aiPayload(o)),headers:{'content-type':'application/json'},signal:ac.signal});
     if(!r.ok){fail(r.status===401?'ยังไม่มีข้อมูลของรหัสซิงค์นี้บนเซิร์ฟเวอร์ กด “ซิงค์ตอนนี้” ที่หน้าแรกก่อนแล้วลองใหม่':r.status===503?'เว็บนี้ยังไม่ได้เปิด AI ของ Netlify':r.status===404||r.status===405?'เว็บนี้ยังไม่ได้เชื่อม GitHub กับ Netlify จึงยังใช้ AI ไม่ได้':'เซิร์ฟเวอร์ตอบกลับผิดพลาด ลองใหม่อีกครั้ง');return}
-    const t=(await r.text()).split('__RESET__').pop(),ei=t.indexOf('__ERROR__');if(ei>=0){fail('AI ตอบกลับผิดพลาด: '+esc(t.slice(ei+9).trim()||'ไม่ทราบสาเหตุ'));return}const d=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1));
-    $('.mbox',m).innerHTML=`<b>ร่างจาก AI ตรวจทานและแก้ไขได้ก่อนนำไปใช้</b>
+    const t=(await r.text()).split('__RESET__').pop(),ei=t.indexOf('__ERROR__');if(ei>=0){fail('AI ตอบกลับผิดพลาด: '+esc(t.slice(ei+9).trim()||'ไม่ทราบสาเหตุ'));return}const fin=t.includes('__DONE__'),raw=t.replace('__DONE__','').trim();let d,cut=false;
+    try{d=JSON.parse(raw.slice(raw.indexOf('{'),raw.lastIndexOf('}')+1))}
+    catch{   // answer cut off or not clean JSON: keep whatever text of the two fields arrived
+      const pick=k=>{const x=new RegExp('"'+k+'"\\s*:\\s*"((?:[^"\\\\]|\\\\.)*)').exec(raw);if(!x)return'';try{return JSON.parse('"'+x[1].replace(/\\$/,'')+'"')}catch{return x[1].replace(/\\n/g,'\n').replace(/\\"/g,'"')}};
+      d={general:pick('general'),comments:pick('comments'),result:/"result"\s*:\s*"fix"/.test(raw)?'fix':/"result"\s*:\s*"ok"/.test(raw)?'ok':'',days:+(/"days"\s*:\s*(\d+)/.exec(raw)||[])[1]||0};cut=true;
+      if(!d.comments&&!d.general){fail(!raw?`AI ไม่ได้ส่งข้อความกลับมา${fin?'':' การเชื่อมต่อถูกตัดก่อน AI ตอบ'} (ใช้เวลา ${Math.round((Date.now()-t0)/1000)} วินาที) ลองกดใหม่อีกครั้ง`:`AI ตอบกลับมาไม่ตรงรูปแบบ${fin?'':' และถูกตัดก่อนจบ'} (${raw.length} ตัวอักษร ใน ${Math.round((Date.now()-t0)/1000)} วินาที): ${esc(raw.slice(0,160))}`);return}}
+    d.general=d.general||'';d.comments=d.comments||'';
+    $('.mbox',m).innerHTML=`<b>ร่างจาก AI ตรวจทานและแก้ไขได้ก่อนนำไปใช้</b>${cut?`<p class="note" style="margin:0;color:#a11">คำตอบของ AI ${fin?'ไม่ครบรูปแบบ':'ถูกตัดก่อนจบ'} ข้อความด้านล่างอาจไม่ครบ ตรวจและเติมเอง หรือปิดแล้วกดร่างใหม่</p>`:''}
      ${W?'':`<div class="fld"><label for="ai_g">สภาพโดยทั่วไปของการติดตั้งอุปกรณ์</label><textarea id="ai_g" rows="4">${esc(d.general)}</textarea></div>`}
      <div class="fld"><label for="ai_c">ความเห็นและข้อเสนอแนะ</label><textarea id="ai_c" rows="10">${esc(d.comments)}</textarea></div>
-     <p class="note" style="margin:0">AI เสนอสรุปผล: <b>${d.result==='fix'?`ใช้งานได้ แต่ต้องแก้ไขภายใน ${+d.days||30} วัน`:'ใช้งานได้'}</b> ${o.sum.result?'(ผลสรุปที่คุณเลือกไว้จะไม่ถูกเปลี่ยน)':'(จะเลือกให้ แก้ได้ภายหลัง)'}</p>
+     <p class="note" style="margin:0">${d.result?'AI เสนอสรุปผล:':''} <b>${!d.result?'':d.result==='fix'?`ใช้งานได้ แต่ต้องแก้ไขภายใน ${+d.days||30} วัน`:'ใช้งานได้'}</b> ${o.sum.result?'(ผลสรุปที่คุณเลือกไว้จะไม่ถูกเปลี่ยน)':'(จะเลือกให้ แก้ได้ภายหลัง)'}</p>
      <div class="row"><span style="flex:1"></span><button class="btn" data-x="cancel">ไม่ใช้</button><button class="btn pri" data-x="use">ใช้ข้อความนี้</button></div>`;
     m.addEventListener('click',e=>{if(e.target.dataset?.x!=='use'||S.cur!==o)return;
       if(!W)o.sum.general=$('#ai_g',m).value;o.sum.comments=$('#ai_c',m).value;
-      if(!o.sum.result){o.sum.result=d.result;if(d.result==='fix'&&!o.sum.days)o.sum.days=String(+d.days||30)}
+      if(!o.sum.result&&d.result){o.sum.result=d.result;if(d.result==='fix'&&!o.sum.days)o.sum.days=String(+d.days||30)}
       queueSave();m.remove();if(S.tab==='sum')renderTab();toast('ใส่ข้อความแล้ว แก้ไขต่อได้ในช่องด้านล่าง')});
-  }catch(e){if(e?.name==='AbortError')return;console.error(e);fail(e instanceof SyntaxError&&location.protocol==='https:'?'เซิร์ฟเวอร์ตอบกลับมาไม่ใช่ผลจาก AI เว็บนี้อาจยังไม่ได้ deploy ส่วนฟังก์ชัน ('+esc(location.host)+')':e instanceof TypeError||e instanceof SyntaxError?'หน้านี้ยังไม่มีส่วนเซิร์ฟเวอร์ของ AI ต้องเปิดแอปจากเว็บ Netlify ที่เชื่อมกับ GitHub แล้ว (ไฟล์ที่เปิดจากเครื่องหรือเว็บที่ลากไฟล์ไปวางจะใช้ AI และซิงค์ไม่ได้)':'AI ตอบกลับผิดพลาด ลองใหม่อีกครั้ง')}
+  }catch(e){if(e?.name==='AbortError')return;console.error(e);fail(e instanceof TypeError&&location.protocol==='https:'?'การเชื่อมต่อกับเซิร์ฟเวอร์หลุดระหว่างรอ AI ลองใหม่อีกครั้งในจุดที่สัญญาณดี':e instanceof TypeError||e instanceof SyntaxError?'หน้านี้ยังไม่มีส่วนเซิร์ฟเวอร์ของ AI ต้องเปิดแอปจากเว็บ Netlify ที่เชื่อมกับ GitHub แล้ว (ไฟล์ที่เปิดจากเครื่องหรือเว็บที่ลากไฟล์ไปวางจะใช้ AI และซิงค์ไม่ได้)':'AI ตอบกลับผิดพลาด ลองใหม่อีกครั้ง')}
 }
 
 /* ====================== boot ====================== */
