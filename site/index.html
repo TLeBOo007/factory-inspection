@@ -892,9 +892,7 @@ function formPages(o){
       Object.entries(cfg.uf||{}).forEach(([k,v])=>{if(v[0]===P.n)P.t(v[1],u[k],TF)})}
     g.items.forEach(it=>{const rg=P.m.i?.[it.id];if(!rg)return;const r=u?.it?.[it.id]||{};
       const col={ok:2,imp:3,fix:4}[r.r];if(col)P.h.push(`<span class="fx" style="left:${(c[col]+c[col+1])/2}px;top:${(rg[0]+rg[1])/2}px"></span>`);
-      const refs=pref.get(`${g.k}|${ui}|${it.id}`);
       let note=(r.r==='na'?'ไม่มี/ไม่เกี่ยวข้อง ':'')+(r.n||'');if(!u&&first&&o.absent?.[g.k])note=W?'ไม่มีในสถานประกอบกิจการนี้':'ไม่มีในโรงงานนี้';first=false;
-      if(refs)note+=(note?'\n':'')+`(ภาพที่ ${refs.map(th).join(', ')})`;
       if(note)P.h.push(`<div class="fnt" style="left:${c[5]+2}px;top:${rg[0]+2}px;width:${(c[6]-c[5]-4).toFixed(1)}px;height:${(rg[1]-rg[0]-4).toFixed(1)}px">${esc(note)}</div>`);
       Object.entries(cfg.f?.[it.id]||{}).forEach(([k,mp])=>{const v=r.v?.[k];if(v==null||v==='')return;
         if(typeof mp==='number')P.t(mp,v,TF);else(Array.isArray(v)?v:[v]).forEach(x=>{if(mp[x]!=null)P.c(mp[x])})})})};
